@@ -1,0 +1,214 @@
+[
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/layout_attendance_header.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/layout_attendance_header.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/activity_attachment_preview.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/activity_attachment_preview.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/bottom_sheet_add_geofence_location.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/bottom_sheet_add_geofence_location.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/activity_login.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/activity_login.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/activity_country_list.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/activity_country_list.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/item_dashboard_staff_biometric.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/item_dashboard_staff_biometric.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/item_quick_action.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/item_quick_action.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/activity_student_certificate_request.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/activity_student_certificate_request.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/item_staff_leave_category_card.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/item_staff_leave_category_card.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/bottom_sheet_child_switcher.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/bottom_sheet_child_switcher.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/dialog_event_photo_viewer.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/dialog_event_photo_viewer.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/item_student_attendance_record.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/item_student_attendance_record.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/item_dashboard_staff_homework.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/item_dashboard_staff_homework.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/item_staff_message.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/item_staff_message.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/item_country.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/item_country.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/item_principal_staff_attd_row.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/item_principal_staff_attd_row.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/item_staff_leave_history_row.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/item_staff_leave_history_row.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/item_emergency_card.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/item_emergency_card.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/activity_reset_password.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/activity_reset_password.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/item_role_card.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/item_role_card.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/fragment_dashboard.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/fragment_dashboard.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/item_dashboard_emergency_card.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/item_dashboard_emergency_card.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/item_parent_quick_action.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/item_parent_quick_action.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/fragment_staff_messages.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/fragment_staff_messages.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/activity_school_main.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/activity_school_main.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/item_parent_circular.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/item_parent_circular.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/fragment_parent_dashboard.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/fragment_parent_dashboard.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/activity_forgot_password.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/activity_forgot_password.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/item_dashboard_principal_leave.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/item_dashboard_principal_leave.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/fragment_school_profile.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/fragment_school_profile.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/activity_ai_question_paper.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/activity_ai_question_paper.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/activity_manage_campus_locations.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/activity_manage_campus_locations.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/item_dashboard_event_banner.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/item_dashboard_event_banner.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/bottom_sheet_manage_locations.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/bottom_sheet_manage_locations.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/item_geofence_location_row.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/item_geofence_location_row.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/activity_parent_main.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/activity_parent_main.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/activity_staff_leave_request.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/activity_staff_leave_request.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/activity_student_attendance_detail.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/activity_student_attendance_detail.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/activity_splash.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/activity_splash.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/activity_role_selection.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/activity_role_selection.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/item_staff_personal_attendance_row.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/item_staff_personal_attendance_row.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/activity_principal_staff_attendance.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/activity_principal_staff_attendance.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/activity_otp.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/activity_otp.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/item_dashboard_quick_actions.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/item_dashboard_quick_actions.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/fragment_parent_circulars.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/fragment_parent_circulars.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/item_dashboard_staff_leave.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/item_dashboard_staff_leave.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/fragment_parent_profile.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/fragment_parent_profile.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/activity_staff_biometric_attendance.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/activity_staff_biometric_attendance.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/item_dashboard_staff_student_leave.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/item_dashboard_staff_student_leave.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/item_certificate_history_card.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/item_certificate_history_card.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/dialog_bottom_sheet_attendance_detail.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/dialog_bottom_sheet_attendance_detail.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/item_dashboard_strength_section.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/item_dashboard_strength_section.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-mergeDebugResources-68:/layout/item_child_picker.xml",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/item_child_picker.xml"
+    }
+]

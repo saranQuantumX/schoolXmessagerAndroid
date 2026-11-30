@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Screen Spacing & Margins -->
+    <dimen name="spacing_tiny">4dp</dimen>
+    <dimen name="spacing_small">8dp</dimen>
+    <dimen name="spacing_medium">12dp</dimen>
+    <dimen name="spacing_normal">16dp</dimen>
+    <dimen name="spacing_large">20dp</dimen>
+    <dimen name="spacing_xlarge">24dp</dimen>
+    <dimen name="spacing_xxlarge">32dp</dimen>
+
+    <!-- Screen Margins -->
+    <dimen name="screen_margin_horizontal">16dp</dimen>
+    <dimen name="screen_margin_vertical">16dp</dimen>
+    <dimen name="card_padding">14dp</dimen>
+    <dimen name="card_padding_large">18dp</dimen>
+
+    <!-- Component Heights & Sizes -->
+    <dimen name="button_height">50dp</dimen>
+    <dimen name="button_height_small">36dp</dimen>
+    <dimen name="input_height">50dp</dimen>
+    <dimen name="toolbar_height">56dp</dimen>
+    <dimen name="header_profile_height">58dp</dimen>
+    <dimen name="avatar_size_small">36dp</dimen>
+    <dimen name="avatar_size">42dp</dimen>
+    <dimen name="avatar_size_large">56dp</dimen>
+
+    <!-- Corner Radii -->
+    <dimen name="corner_radius_small">6dp</dimen>
+    <dimen name="corner_radius_medium">10dp</dimen>
+    <dimen name="corner_radius_card">14dp</dimen>
+    <dimen name="corner_radius_card_large">16dp</dimen>
+    <dimen name="corner_radius_button">12dp</dimen>
+    <dimen name="corner_radius_sheet">20dp</dimen>
+
+    <!-- Responsive Text Sizes -->
+    <dimen name="text_caption">10sp</dimen>
+    <dimen name="text_subtext">11sp</dimen>
+    <dimen name="text_body_small">12sp</dimen>
+    <dimen name="text_body">13.5sp</dimen>
+    <dimen name="text_body_large">15sp</dimen>
+    <dimen name="text_title">16sp</dimen>
+    <dimen name="text_header">18sp</dimen>
+    <dimen name="text_hero">22sp</dimen>
+    <dimen name="text_display">26sp</dimen>
+    <dimen name="text_display_large">32sp</dimen>
+
+    <!-- Maximum Content Width on Tablets -->
+    <dimen name="content_max_width">1000dp</dimen>
+</resources>
+

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- [2026-11-21] Phase 2: Today is the new home; the old dashboard is "Modules" -->
+    <item
+        android:id="@+id/nav_school_today"
+        android:icon="@drawable/ic_today"
+        android:title="Today" />
+    <item
+        android:id="@+id/nav_school_dashboard"
+        android:icon="@drawable/ic_grid"
+        android:title="Modules" />
+    <item
+        android:id="@+id/nav_school_messages"
+        android:icon="@drawable/ic_message"
+        android:title="Messages" />
+    <item
+        android:id="@+id/nav_school_attendance"
+        android:icon="@drawable/ic_calendar"
+        android:title="Attendance" />
+    <item
+        android:id="@+id/nav_school_profile"
+        android:icon="@drawable/ic_person"
+        android:title="Profile" />
+</menu>
+

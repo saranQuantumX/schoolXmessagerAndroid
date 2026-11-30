@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/layoutStaffBiometricContainer"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingHorizontal="20dp"
+    android:paddingTop="12dp">
+
+    <!-- Section Header Row -->
+    <TextView
+        android:id="@+id/tvBiometricSectionTitle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:text="My Biometric Punch Status"
+        android:textColor="@color/textPrimary"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toBottomOf="@+id/btnViewPunchHistory"
+        app:layout_constraintEnd_toStartOf="@+id/btnViewPunchHistory"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@+id/btnViewPunchHistory" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnViewPunchHistory"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:text="View Details ›"
+        android:textColor="@color/primaryColor"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- Card -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/cardStaffBiometric"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        app:cardBackgroundColor="@color/white"
+        app:cardCornerRadius="16dp"
+        app:cardElevation="2dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/btnViewPunchHistory"
+        app:strokeColor="@color/cardBorder"
+        app:strokeWidth="1dp">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="16dp">
+
+            <!-- Biometric Icon Container -->
+            <androidx.cardview.widget.CardView
+                android:id="@+id/cardBiometricIcon"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                app:cardBackgroundColor="#CCFBF1"
+                app:cardCornerRadius="14dp"
+                app:cardElevation="0dp"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent">
+
+                <ImageView
+                    android:id="@+id/ivBiometricStatusIcon"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_check_circle"
+                    app:tint="#0D9488" />
+            </androidx.cardview.widget.CardView>
+
+            <!-- Punch Status Text -->
+            <TextView
+                android:id="@+id/tvBiometricStatusTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_marginEnd="8dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/textPrimary"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                app:layout_constraintEnd_toStartOf="@+id/tvBiometricBadge"
+                app:layout_constraintStart_toEndOf="@+id/cardBiometricIcon"
+                app:layout_constraintTop_toTopOf="@+id/cardBiometricIcon"
+                tools:text="Punched In at 08:45 AM" />
+
+            <!-- Shift Details & Work Hours -->
+            <TextView
+                android:id="@+id/tvBiometricShiftDetails"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_marginTop="3dp"
+                android:layout_marginEnd="8dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/textSecondary"
+                android:textSize="12sp"
+                app:layout_constraintEnd_toStartOf="@+id/tvBiometricBadge"
+                app:layout_constraintStart_toEndOf="@+id/cardBiometricIcon"
+                app:layout_constraintTop_toBottomOf="@+id/tvBiometricStatusTitle"
+                tools:text="Shift: 08:30 AM - 04:30 PM • 4h 15m logged" />
+
+            <!-- Status Pill Badge -->
+            <TextView
+                android:id="@+id/tvBiometricBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_badge_rounded"
+                android:backgroundTint="#DEF7EC"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="3dp"
+                android:text="PRESENT"
+                android:textColor="#047857"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="@+id/tvBiometricStatusTitle" />
+
+            <!-- Action Button -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnPunchNowOrView"
+                style="@style/Widget.Material3.Button"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_marginTop="14dp"
+                android:backgroundTint="#0D9488"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="Punch Attendance ›"
+                android:textAllCaps="false"
+                android:textColor="@color/white"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                app:cornerRadius="12dp"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/cardBiometricIcon" />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+    </com.google.android.material.card.MaterialCardView>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

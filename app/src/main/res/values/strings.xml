@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SchoolX Messenger</string>
+
+    <!-- Branding & Header -->
+    <string name="brand_app_name">SchoolX</string>
+    <string name="parent_portal_subtitle">Parent &amp; Student Portal</string>
+    <string name="staff_portal_subtitle">School Management &amp; Staff Portal</string>
+    <string name="academic_year_default">Academic Year 2026-27</string>
+    <string name="default_school_name">St. Xavier International Academy</string>
+
+    <!-- Splash & Auth -->
+    <string name="splash_title">SchoolX</string>
+    <string name="splash_subtitle">Parent &amp; School Communication System</string>
+    <string name="select_country_title">Select Your Country</string>
+    <string name="select_country_subtitle">Choose your country code to login</string>
+    <string name="search_country_hint">Search country or dial code...</string>
+    <string name="btn_continue">Continue</string>
+    <string name="btn_continue_arrow">Continue   &gt;</string>
+
+    <!-- Login -->
+    <string name="login_title">Enter Your Details</string>
+    <string name="login_welcome">Welcome Back!</string>
+    <string name="login_subtitle">We\'ll send a verification code to this number</string>
+    <string name="phone_hint">Mobile Number</string>
+    <string name="password_hint">Password</string>
+    <string name="remember_me">Remember credentials</string>
+    <string name="forgot_password">Forgot Password?</string>
+    <string name="login_terms_footer">By continuing, you agree to our Terms &amp; Conditions</string>
+    <string name="btn_login">Login to Portal</string>
+
+    <!-- Validation Rules -->
+    <string name="rule_length">At least 4 characters</string>
+    <string name="rule_uppercase">One uppercase letter (recommended)</string>
+    <string name="rule_number">One number (recommended)</string>
+
+    <!-- Forgot Password & OTP -->
+    <string name="forgot_title">Forgot Password</string>
+    <string name="forgot_subtitle">Enter your registered mobile number to receive an OTP</string>
+    <string name="btn_send_otp">Send Verification OTP</string>
+    <string name="otp_title">Verify OTP</string>
+    <string name="otp_subtitle">Enter the 6-digit verification code sent to your phone</string>
+    <string name="otp_info_text">Please enter the 6-digit code sent to your registered mobile number</string>
+    <string name="otp_resend">Didn\'t receive code? Resend</string>
+    <string name="btn_verify">Verify OTP</string>
+    <string name="btn_verify_otp">Verify &amp; Proceed</string>
+    <string name="reset_password_title">Create New Password</string>
+    <string name="new_password_hint">New Password</string>
+    <string name="confirm_password_hint">Confirm Password</string>
+    <string name="btn_save_password">Set New Password</string>
+
+    <!-- Role Selection -->
+    <string name="role_title">Choose Your Role</string>
+    <string name="role_selection_title">Select Profile &amp; Role</string>
+    <string name="role_selection_subtitle">Choose a role to access your dashboard</string>
+    <string name="role_teaching_tab">Teaching Staff</string>
+    <string name="role_student_tab">Student / Parent</string>
+    <string name="role_parent">Parent / Student</string>
+    <string name="role_staff">Teaching &amp; Staff</string>
+    <string name="role_principal">Principal / Administrator</string>
+    <string name="role_logout">Logout</string>
+    <string name="continue_to_dashboard">Continue to Dashboard</string>
+    <string name="btn_logout">Logout</string>
+
+    <!-- Parent Navigation Tabs -->
+    <string name="tab_home">Home</string>
+    <string name="tab_homework">Homework</string>
+    <string name="tab_circulars">From school</string>
+    <string name="tab_profile">Profile</string>
+
+    <!-- Parent Dashboard -->
+    <string name="greeting_parent">Hello, Parent</string>
+    <string name="viewing_label">Viewing: </string>
+    <string name="switch_child">Switch Student</string>
+    <string name="stat_attendance">Attendance</string>
+    <string name="stat_today_status">Today\'s Status</string>
+    <string name="stat_homework_due">Due</string>
+    <string name="student_features_title">Student Features &amp; Services</string>
+    <string name="recent_homework_title">Homework &amp; Assignments</string>
+    <string name="recent_circulars_title">School Notices &amp; Circulars</string>
+    <string name="view_all">View All &gt;</string>
+    <string name="view_details">View Details</string>
+    <string name="read_more">Read More</string>
+
+    <!-- Attendance Module -->
+    <string name="attendance_register_title">Student Attendance Register</string>
+    <string name="attendance_register_subtitle">Academic Year 2026-27 • App Attendance Register</string>
+    <string name="cumulative_presence_rate">Cumulative Presence Rate</string>
+    <string name="attendance_min_required">✓ Min 75% Required</string>
+    <string name="stat_full_day">Full Day</string>
+    <string name="stat_1st_half">1st Half</string>
+    <string name="stat_2nd_half">2nd Half</string>
+    <string name="stat_late_od">Late / OD</string>
+    <string name="absences_leaves_header">ACADEMIC YEAR 2026-27 • ABSENCES &amp; LEAVES</string>
+    <string name="absences_leaves_subnote">Showing all absences, half-days, late arrivals and on-duty records</string>
+
+    <!-- Teacher Dashboard & Attendance -->
+    <string name="dashboard_welcome">Welcome</string>
+    <string name="dashboard_search_hint">Search modules, events, notices...</string>
+    <string name="total_school_strength">Total School Strength</string>
+    <string name="section_quick_actions">Quick Actions</string>
+    <string name="section_important_news">Important School Notices</string>
+    <string name="teacher_dashboard_title">Staff Dashboard</string>
+    <string name="mark_attendance_title">Mark Student Attendance</string>
+    <string name="attendance_report_title">Attendance Report</string>
+    <string name="select_standard_section">Select Standard &amp; Section</string>
+    <string name="voice_announcement_title">Voice Announcement</string>
+    <string name="emergency_toggle_label">Emergency Alert Broadcast</string>
+    <string name="emergency_toggle_desc">Highlight on top of Parent Dashboard with high priority</string>
+    <string name="btn_submit_attendance">Submit Attendance</string>
+    <string name="btn_send_sms">Send SMS Alert to Parents</string>
+    <string name="stat_boys">Boys</string>
+    <string name="stat_girls">Girls</string>
+    <string name="stat_male_staff">Male Staff</string>
+    <string name="stat_female_staff">Female Staff</string>
+
+    <!-- Events & Tabs -->
+    <string name="events_title">Events &amp; Circulars</string>
+    <string name="tab_upcoming">Upcoming</string>
+    <string name="tab_today">Today</string>
+    <string name="tab_completed">Completed</string>
+    <string name="banner_title">Urgent Advisory</string>
+    <string name="banner_subtitle">Emergency School Notification</string>
+
+    <!-- Voice Announcement Dialog -->
+    <string name="voice_sheet_title">Voice Announcement</string>
+    <string name="voice_sheet_subtitle">Record voice message or upload audio note</string>
+    <string name="tap_to_record">Tap mic button to start recording</string>
+    <string name="upload_audio_file">Or select audio file from device</string>
+    <string name="btn_delete">Delete</string>
+    <string name="btn_next">Continue</string>
+</resources>

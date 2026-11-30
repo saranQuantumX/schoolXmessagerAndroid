@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1003521956220",
+    "project_id": "schooxmessenger",
+    "storage_bucket": "schooxmessenger.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1003521956220:android:17c2b5e4a9887517f52cf9",
+        "android_client_info": {
+          "package_name": "com.schoolx.schoolxmessenger"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB57Nub5gRDUluf72ffF4w_RKNeE01A82g"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Base Application Theme (Material3 DayNight NoActionBar) -->
+    <style name="Theme.SchoolXMessenger" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Primary Brand Colors -->
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimaryContainer">@color/primary_light</item>
+        <item name="colorOnPrimaryContainer">@color/primary_dark</item>
+
+        <!-- Secondary & Surface -->
+        <item name="colorSecondary">@color/secondary_accent</item>
+        <item name="colorSurface">@color/card_background</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="android:colorBackground">@color/screen_background</item>
+
+        <!-- Status & Navigation Bar Styling -->
+        <item name="android:statusBarColor">@color/primary_brand_deep</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:navigationBarColor">@color/white</item>
+        <item name="android:windowLightNavigationBar">true</item>
+
+        <!-- Bottom Navigation Bar Styling -->
+        <item name="bottomNavigationStyle">@style/Widget.App.BottomNavigationView</item>
+    </style>
+
+    <!-- Clean iOS-style Bottom Navigation Style (MaterialComponents) -->
+    <style name="Widget.App.BottomNavigationView" parent="Widget.MaterialComponents.BottomNavigationView">
+        <item name="itemIconSize">22dp</item>
+        <item name="itemPaddingTop">6dp</item>
+        <item name="itemPaddingBottom">4dp</item>
+        <item name="itemActiveIndicatorStyle">@style/App.BottomNav.Indicator.Transparent</item>
+        <item name="itemTextAppearanceActive">@style/App.BottomNav.Text.Active</item>
+        <item name="itemTextAppearanceInactive">@style/App.BottomNav.Text.Inactive</item>
+        <item name="itemIconTint">@color/selector_bottom_nav</item>
+        <item name="itemTextColor">@color/selector_bottom_nav</item>
+        <item name="labelVisibilityMode">labeled</item>
+        <item name="backgroundTint">@color/white</item>
+        <item name="android:background">@color/white</item>
+        <item name="elevation">0dp</item>
+        <item name="itemRippleColor">@android:color/transparent</item>
+    </style>
+
+    <style name="App.BottomNav.Indicator.Transparent" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@android:color/transparent</item>
+        <item name="android:width">56dp</item>
+        <item name="android:height">32dp</item>
+    </style>
+
+    <style name="App.BottomNav.Text.Active" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:textSize">11sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/primary</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">none</item>
+    </style>
+
+    <style name="App.BottomNav.Text.Inactive" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:textSize">11sp</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textColor">#64748B</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">none</item>
+    </style>
+
+    <!-- Light Status Bar Variant for White Headers -->
+    <style name="Theme.SchoolXMessenger.LightHeader" parent="Theme.SchoolXMessenger">
+        <item name="android:statusBarColor">@color/screen_background</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>
+

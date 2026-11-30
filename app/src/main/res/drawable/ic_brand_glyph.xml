@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [2026-11-25] SchoolX logo in one colour (student ID card on its lanyard); tint it with the brand colour. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <path android:strokeColor="#FF000000" android:strokeWidth="6" android:strokeLineCap="round"
+        android:pathData="M22,10 L46,36 M78,10 L54,36" />
+    <path android:fillColor="#FF000000" android:pathData="M46,32 H54 A2,2 0 0 1 56,34 V38 A2,2 0 0 1 54,40 H46 A2,2 0 0 1 44,38 V34 A2,2 0 0 1 46,32 Z" />
+    <path android:fillColor="#FF000000" android:fillType="evenOdd" android:pathData="M36,38 H64 A8,8 0 0 1 72,46 V78 A8,8 0 0 1 64,86 H36 A8,8 0 0 1 28,78 V46 A8,8 0 0 1 36,38 Z M42,55 A8,8 0 1 0 58,55 A8,8 0 1 0 42,55 Z M38,76 Q50,64 62,76 Z M37.5,44 H62.5 A1.5,1.5 0 0 1 62.5,47 H37.5 A1.5,1.5 0 0 1 37.5,44 Z" />
+</vector>

@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- [2026-11-25] Play release: photos, videos and files are chosen with the system pickers (Photo Picker /
+         GetContent / OpenDocument), which need no storage or media permission, so READ_MEDIA_* and
+         READ_EXTERNAL_STORAGE are removed (Play restricts READ_MEDIA_IMAGES/VIDEO). Saving a download on
+         Android 8-9 still needs WRITE_EXTERNAL_STORAGE. -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+    <!-- Voice messages use the microphone and attendance uses location, but the app also runs without them -->
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+
+    <application
+        android:name=".SchoolXApplication"
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.SchoolXMessenger">
+
+        <!-- Splash Activity (Launcher) -->
+        <activity
+            android:name=".feature.auth.SplashActivity"
+            android:exported="true"
+            android:screenOrientation="portrait">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Auth Flow Activities -->
+        <activity
+            android:name=".feature.auth.CountryListActivity"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".feature.auth.LoginActivity"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".feature.auth.ForgotPasswordActivity"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".feature.auth.OtpActivity"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".feature.auth.ResetPasswordActivity"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".feature.auth.RoleSelectionActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <!-- Parent Side Main & Detail Activities -->
+        <activity
+            android:name=".feature.parentside.ParentMainActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".feature.parentside.preview.ParentAttachmentPreviewActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".feature.parentside.attendance.StudentAttendanceDetailActivity"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".feature.parentside.modules.StudentExamTimeTableActivity"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".feature.parentside.modules.StudentExamMarksActivity"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".feature.parentside.modules.StudentCertificateRequestActivity"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".feature.parentside.modules.AiQuestionPaperActivity"
+            android:screenOrientation="portrait" />
+
+        <!-- School Side Main & Feature Activities -->
+        <activity
+            android:name=".feature.schoolside.SchoolMainActivity"
+            android:screenOrientation="portrait" />
+
+        <activity
+            android:name=".feature.schoolside.attendance.StaffBiometricAttendanceActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".feature.schoolside.attendance.PrincipalStaffAttendanceActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".feature.schoolside.attendance.ManageCampusLocationsActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".feature.schoolside.messages.StaffMessagesActivity"
+            android:exported="false" />
+        <!-- [2026-11-21] New create flow (Compose): Create -> Choose recipients -> Review & send -->
+        <!-- [2026-11-21] New student attendance (Compose): class list -> mark / report; parent month calendar -->
+        <!-- [2026-11-22] Principal: Staff Attendance Report (Compose) -->
+        <activity
+            android:name=".feature.feed.StaffAttendanceReportActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <!-- [2026-11-27] Parent homework / exams / results and the school calendar (Compose, StudentAppScreens.kt) -->
+        <activity
+            android:name=".feature.feed.StudentAppActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <!-- [2026-11-25] Timetable (Compose): parent class timetable, teacher day + swap, principal live + cover -->
+        <activity
+            android:name=".feature.feed.TimetableActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <!-- [2026-11-22] Principal: Staff Leave Approval (Compose) -->
+        <activity
+            android:name=".feature.feed.StaffLeaveApprovalActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".feature.feed.StaffFeedActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".feature.feed.ParentFeedActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".feature.feed.AttendanceActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".feature.feed.FeedComposeActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".feature.schoolside.leave.StaffLeaveRequestActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".feature.schoolside.leave.StudentLeaveApprovalActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <!-- [2026-11-21] Receives push notifications and new FCM tokens (PushNotificationManager). -->
+        <!-- [2026-11-26] Pushes without a channel / icon (e.g. a test from the Firebase console) use these -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="school_updates" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_brand_glyph" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/notification_accent" />
+        <service
+            android:name=".core.service.SchoolXMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
+    </application>
+
+</manifest>
+
