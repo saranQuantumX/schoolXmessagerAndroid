@@ -145,26 +145,36 @@ class StaffTodayModel : ViewModel() {
     var teacher by mutableStateOf<TeacherToday?>(null)
     var error by mutableStateOf<String?>(null)
     var loading by mutableStateOf(false)
+    // [2026-12-01] top spinner only for a pull-down (like iOS); background reloads (app resume, push, filters, next page) stay silent, and it always stops within 20 s
+    var refreshing by mutableStateOf(false)
+    fun refresh() { refreshing = true; if (!loading) load() }
     private var isPrincipal: Boolean? = null
 
     fun load() {
         if (loading) return
         loading = true
         viewModelScope.launch {
+            // [2026-12-01] 20 s cap: the client waits up to 90 s per call, so on a bad network the
+            // pull-to-refresh spinner sat at the top for minutes. Now it always stops.
             try {
-                val school = FeedSession.schoolId
-                if (isPrincipal != false) {
-                    // /today/principal only answers for principal/admin (the stored role can't be trusted:
-                    // a principal who picked their profile on the role screen is saved as "teaching")
-                    val p = try { FeedApi.todayPrincipal(school) } catch (_: FeedApiException) { null }
-                    if (p != null) { principal = p; isPrincipal = true; error = null; return@launch }
-                    isPrincipal = false
+                kotlinx.coroutines.withTimeout(20_000) {
+                    val school = FeedSession.schoolId
+                    if (isPrincipal != false) {
+                        // /today/principal only answers for principal/admin (the stored role can't be trusted:
+                        // a principal who picked their profile on the role screen is saved as "teaching")
+                        val p = try { FeedApi.todayPrincipal(school) } catch (_: FeedApiException) { null }
+                        if (p != null) { principal = p; isPrincipal = true; error = null; return@withTimeout }
+                        isPrincipal = false
+                    }
+                    teacher = FeedApi.todayTeacher(school)
+                    error = null
                 }
-                teacher = FeedApi.todayTeacher(school)
-                error = null
+            } catch (e: kotlinx.coroutines.TimeoutCancellationException) {
+                if (principal == null && teacher == null) error = "The network is slow. Pull down to try again."
             } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
                 if (principal == null && teacher == null) error = e.message
-            } finally { loading = false }
+            } finally { loading = false; refreshing = false }
         }
     }
 }
@@ -173,15 +183,20 @@ class ParentTodayModel : ViewModel() {
     var data by mutableStateOf<ParentToday?>(null)
     var error by mutableStateOf<String?>(null)
     var loading by mutableStateOf(false)
+    // [2026-12-01] top spinner only for a pull-down (like iOS); background reloads (app resume, push, filters, next page) stay silent, and it always stops within 20 s
+    var refreshing by mutableStateOf(false)
+    fun refresh() { refreshing = true; if (!loading) load() }
     var studentId by mutableStateOf(FeedSession.studentId)
 
     fun load() {
         if (loading) return
         loading = true
         viewModelScope.launch {
-            try { data = FeedApi.todayParent(studentId); error = null }
-            catch (e: Exception) { if (data == null) error = e.message }
-            finally { loading = false }
+            // [2026-12-01] 20 s cap so the refresh spinner always stops
+            try { data = kotlinx.coroutines.withTimeout(20_000) { FeedApi.todayParent(studentId) }; error = null }
+            catch (e: kotlinx.coroutines.TimeoutCancellationException) { if (data == null) error = "The network is slow. Pull down to try again." }
+            catch (e: Exception) { if (e is kotlinx.coroutines.CancellationException) throw e; if (data == null) error = e.message }
+            finally { loading = false; refreshing = false }
         }
     }
 
@@ -257,7 +272,7 @@ private fun QuickTile(title: String, icon: ImageVector, modifier: Modifier = Mod
     Column(modifier.clickable(onClick = onClick).padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(52.dp).clip(RoundedCornerShape(16.dp)).background(SX.tint), contentAlignment = Alignment.Center) { Icon(icon, null, tint = SX.indigo) }
         Spacer(Modifier.height(6.dp))
-        Text(title, style = SX.caption.copy(color = SX.ink, fontSize = 12.sp), maxLines = 1)
+        Text(title, style = SX.caption.copy(color = SX.ink, fontSize = 12.sp), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis /* [2026-12-01] no half-cut letters on small phones / big fonts */)
     }
 }
 
@@ -287,8 +302,8 @@ fun StaffTodayScreen(model: StaffTodayModel, onNavigate: (TodayDestination) -> U
     val p = model.principal
     val t = model.teacher
     when {
-        p != null -> PrincipalTodayContent(p, model.loading, { model.load() }, onNavigate)
-        t != null -> TeacherTodayContent(t, model.loading, { model.load() }, onNavigate)
+        p != null -> PrincipalTodayContent(p, model.refreshing, { model.refresh() }, onNavigate)
+        t != null -> TeacherTodayContent(t, model.refreshing, { model.refresh() }, onNavigate)
         else -> TodayScaffold(false, { model.load() }) {
             TodayHeader(SXDate.ymd(java.util.Date()), "Hello", "", "")
             LoadingOrError(model.error) { model.load() }
@@ -626,7 +641,7 @@ fun ParentTodayScreen(model: ParentTodayModel, onNavigate: (TodayDestination) ->
         return
     }
     val context = LocalContext.current
-    TodayScaffold(model.loading, { model.load() }) {
+    TodayScaffold(model.refreshing, { model.refresh() }) {
         TodayHeader(d.date, d.greeting, "", "") {
             HeaderButtons(unread = d.fromSchool.unread > 0, onNavigate = onNavigate)
         }
@@ -756,7 +771,7 @@ fun ParentTodayScreen(model: ParentTodayModel, onNavigate: (TodayDestination) ->
 private fun NumberTile(value: String, label: String, icon: ImageVector, tint: Color, modifier: Modifier, onClick: () -> Unit) {
     Column(modifier.heightIn(min = 110.dp).sxCard(12.dp).clickable(onClick = onClick), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Box(Modifier.size(30.dp).clip(RoundedCornerShape(9.dp)).background(tint.copy(alpha = 0.12f)), contentAlignment = Alignment.Center) { Icon(icon, null, tint = tint, modifier = Modifier.size(16.dp)) }
-        Text(value, style = SX.title(22), maxLines = 1)
+        Text(value, style = SX.title(22), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis /* [2026-12-01] no half-cut letters on small phones / big fonts */)
         Text(label, style = SX.caption.copy(fontSize = 11.sp), maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }

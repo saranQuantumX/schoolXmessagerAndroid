@@ -44,7 +44,16 @@ class ParentDashboardFragment : Fragment() {
         observeViewModel()
     }
 
+    // [2026-12-01] tabs are kept now (not rebuilt): when the parent switched child on another tab, update this one
+    private var shownChildId: String? = null
+    override fun onResume() {
+        super.onResume()
+        val id = SessionManager.selectedChild?.studentId
+        if (shownChildId != null && id != shownChildId) { setupChildInfo(); viewModel.loadDashboardData() }
+    }
+
     private fun setupChildInfo() {
+        shownChildId = SessionManager.selectedChild?.studentId
         val child = SessionManager.selectedChild
         // [2026-11-27] no sample names / numbers when a value is missing
         val childName = child?.name ?: "Your child"
@@ -99,10 +108,10 @@ class ParentDashboardFragment : Fragment() {
             ParentQuickActionItem("Time Table", "Daily Period Schedule", R.drawable.ic_calendar, "Today", ParentQuickActionType.TIME_TABLE),
             ParentQuickActionItem("Exam Time Table", "Exam dates & subjects", R.drawable.ic_doc, "Dates", ParentQuickActionType.EXAM_TIME_TABLE),
             ParentQuickActionItem("Exam Marks", "Subject scores & report card", R.drawable.ic_graduation_cap, "Results", ParentQuickActionType.EXAM_MARKS),
-            ParentQuickActionItem("Leave Request", "Apply · see status", R.drawable.ic_calendar, "Apply", ParentQuickActionType.LEAVE_REQUEST), // [2026-11-28]
+            ParentQuickActionItem("Leave Request", "Apply · see status", R.drawable.ic_calendar, "Apply", ParentQuickActionType.LEAVE_REQUEST) // [2026-11-28]
             // [2026-11-29] one menu only: the History tab inside Leave Request shows every request and its status
-            ParentQuickActionItem("Certificate Request", "Bonafide, Transfer & Conduct", R.drawable.ic_upload, null, ParentQuickActionType.CERTIFICATE_REQUEST),
-            ParentQuickActionItem("Question Paper", "AI Question Papers & syllabus", R.drawable.ic_qa_default, "AI", ParentQuickActionType.QUESTION_PAPER)
+            // [2026-12-01] "Certificate Request" and "Question Paper" hidden: both screens had only hard-coded sample
+            // data and no server (certificate requests were never sent to the school). Add them back once the backend exists.
         )
 
         val spanCount = if (resources.configuration.screenWidthDp >= 600) 4 else 2

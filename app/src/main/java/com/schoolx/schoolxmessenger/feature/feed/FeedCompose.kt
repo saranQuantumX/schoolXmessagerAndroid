@@ -611,7 +611,7 @@ private fun VoiceRecorderCard(model: ComposeModel) {
         )
         if (!recording) TextButton(onClick = { pickAudio.launch("audio/*") }) {
             Icon(Icons.Filled.Folder, null, tint = SX.indigo, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
-            Text(pickedName ?: "Choose audio file", color = SX.indigo, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            Text(pickedName ?: "Choose audio file", color = SX.indigo, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis /* [2026-12-01] no half-cut letters on small phones / big fonts */)
         }
         // Listen before sending
         val f = recorded

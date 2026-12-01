@@ -54,7 +54,10 @@ class SchoolXMessagingService : FirebaseMessagingService() {
             this,
             if (isEmergency) PushNotificationManager.CHANNEL_EMERGENCY else PushNotificationManager.CHANNEL_UPDATES
         )
-            .setSmallIcon(R.drawable.ic_school)
+            // [2026-12-01] SchoolX ID-card logo in violet, same as notifications shown while the app is closed
+            // (manifest default_notification_icon); it showed the old graduation cap (ic_school)
+            .setSmallIcon(R.drawable.ic_brand_glyph)
+            .setColor(ContextCompat.getColor(this, R.color.notification_accent))
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))

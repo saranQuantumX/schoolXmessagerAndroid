@@ -96,8 +96,8 @@ class SchoolDashboardFragment : Fragment() {
                 it.staffId == selectedProfileId || it.schoolId == SessionManager.selectedSchoolId
             } ?: SessionManager.userDetails?.staffDetails?.firstOrNull()
             return staff?.isClassTeacher == true ||
-                staff?.roleName?.contains("class teacher", ignoreCase = true) == true ||
-                SessionManager.savedMobileNumber == "9876543223"
+                staff?.roleName?.contains("class teacher", ignoreCase = true) == true
+            // [2026-12-01] removed the test-number shortcut (9876543223 was always treated as a class teacher)
         }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
@@ -117,6 +117,7 @@ class SchoolDashboardFragment : Fragment() {
         setupStaffWidgets()
         setupStrengthToggle()
         setupQuickActionsGrid()
+        applyRoleQuickActions()   // [2026-11-29] show the menus at once (the card was empty until the network answered)
         setupSearchFilter()
 
         // [2026-11-29] the mic opens the new voice message composer (record or pick a file, emergency switch, schedule)
@@ -159,21 +160,19 @@ class SchoolDashboardFragment : Fragment() {
             "principal_${it.schoolId}" == selectedId || it.schoolId == selectedSchoolId
         } ?: userDetails?.principalSchools?.firstOrNull()
 
-        val staffName = staff?.name?.ifBlank { null }
-            ?: if (isPrincipal) "Dr. K. S. Ramanathan" else "Mr. Karthik Raja"
+        // [2026-11-29] real name only (the sample "Dr. K. S. Ramanathan" / "Mr. Karthik Raja" fallback is gone)
+        val staffName = staff?.name?.ifBlank { null } ?: principalSchool?.let { userDetails?.staffDetails?.firstOrNull()?.name }?.ifBlank { null }
         val schoolName = principalSchool?.schoolName?.ifBlank { null }
             ?: staff?.schoolName?.ifBlank { null }
             ?: SessionManager.currentUser?.institute?.name?.ifBlank { null }
             ?: getString(R.string.default_school_name)
 
-        val roleSubtitle = if (isPrincipal) {
-            "Principal • $schoolName"
-        } else {
-            "Std IX-A Class Teacher & Mathematics"
-        }
+        // [2026-11-29] the staff member's own role (was the sample "Std IX-A Class Teacher & Mathematics" for everyone)
+        val role = if (isPrincipal) "Principal" else (staff?.roleName ?: staff?.priorityLabel ?: staff?.staffType)?.ifBlank { null } ?: "Staff"
+        val roleSubtitle = "$role • $schoolName"
 
         binding.schoolBrandLabel.text = schoolName
-        binding.welcomeLabel.text = "Hello, $staffName"
+        binding.welcomeLabel.text = if (staffName != null) "Hello, $staffName" else "Hello"
         binding.roleSubLabel.text = roleSubtitle
     }
 
@@ -327,8 +326,10 @@ class SchoolDashboardFragment : Fragment() {
 
     private fun setupQuickActionsGrid() {
         quickActionAdapter = QuickActionGridAdapter(emptyList())
-        // [2026-11-21] Quick-create grid: 4 tiles a row on phones, 6 on tablets
-        val spanCount = if (resources.configuration.screenWidthDp >= 600) 6 else 4
+        // [2026-11-29] tiles a row by screen width: small phones (< 360dp, or large font/display size) 3,
+        // phones 4, tablets 6, big tablets 8 — so names never squeeze into a 70dp column
+        val w = resources.configuration.screenWidthDp
+        val spanCount = when { w < 360 -> 3; w < 600 -> 4; w < 840 -> 6; else -> 8 }
         binding.sectionActions.actionsRecyclerView.layoutManager = GridLayoutManager(requireContext(), spanCount)
         binding.sectionActions.actionsRecyclerView.adapter = quickActionAdapter
     }
@@ -356,8 +357,11 @@ class SchoolDashboardFragment : Fragment() {
     private fun fetchDashboardData() {
         lifecycleScope.launch {
             val schoolId = SessionManager.selectedSchoolId
-            val emergencyLocal = repository.getEmergencyNotices()
-            val result = repository.getDashboardDetails(schoolId)
+            // [2026-11-29] the pull-to-refresh spinner always stops (it kept turning when a call threw or hung)
+            val emergencyLocal = try { repository.getEmergencyNotices() } catch (_: Exception) { emptyList() }
+            val result = try {
+                kotlinx.coroutines.withTimeout(20_000) { repository.getDashboardDetails(schoolId) }
+            } catch (e: Exception) { if (e is kotlinx.coroutines.CancellationException && e !is kotlinx.coroutines.TimeoutCancellationException) throw e; Result.failure(e) }
 
             _binding?.let { b ->
                 b.swipeRefreshLayout.isRefreshing = false
@@ -451,13 +455,9 @@ class SchoolDashboardFragment : Fragment() {
             // No Emergency -> Display Event Banner, hide Emergency Alert Card
             binding.sectionEmergency.cardEmergencyRoot.visibility = View.GONE
             // [2026-11-21] Staff Modules: no event banner at the top (the menus come first).
-            binding.sectionEventBanner.cardEventRoot.visibility = if (isPrincipal) View.VISIBLE else View.GONE
-
-            binding.sectionEventBanner.tvEventBadge.text = "SPORTS & ATHLETICS"
-            binding.sectionEventBanner.tvEventDate.text = "28 Nov 2026"
-            binding.sectionEventBanner.tvEventTitle.text = "Annual Sports Day 2026"
-            binding.sectionEventBanner.tvEventDesc.text = "Track & field championships, relay races, and annual trophy ceremony."
-            binding.sectionEventBanner.tvEventLocation.text = "Main Sports Ground • 09:00 AM"
+            // [2026-12-01] The banner only ever showed a hard-coded "Annual Sports Day 2026", so it stays hidden.
+            // Real school events are on the School Calendar.
+            binding.sectionEventBanner.cardEventRoot.visibility = View.GONE
         }
     }
 
@@ -469,93 +469,18 @@ class SchoolDashboardFragment : Fragment() {
             .show()
     }
 
-    private fun applyRoleWidgets(data: DashboardData?) {
+    private fun applyRoleWidgets(@Suppress("UNUSED_PARAMETER") data: DashboardData?) {
         if (isPrincipal) {
-            // [2026-11-22] Principal Modules = School Strength + Quick Actions only: the staff leave widget (sample
-            // data) is hidden; staff leave is in the Staff Leave Approval menu and on Today.
-            binding.containerPrincipalWidgets.visibility = View.GONE
+            // [2026-11-29] Principal Modules = School Strength + Quick Actions (same as iOS). The strength card sits
+            // inside this container, which used to be hidden, so the principal never saw it. The old staff leave
+            // widget (sample data) stays hidden; staff leave is in Staff Leave Approval and on Today.
+            binding.containerPrincipalWidgets.visibility = View.VISIBLE
+            binding.sectionPrincipalLeave.root.visibility = View.GONE
             binding.containerStaffWidgets.visibility = View.GONE
-            return
-
-            // Bind Staff Leave Approvals Widget
-            binding.sectionPrincipalLeave.tvPendingStaffName.text = "Mrs. Sangeetha M."
-            binding.sectionPrincipalLeave.tvPendingStaffRole.text = "Mathematics Teacher • Std IX-A"
-            binding.sectionPrincipalLeave.tvLeaveTypeAndDates.text = "Casual Leave • 20 Nov 2026 → 21 Nov 2026 (2 Days)"
-            binding.sectionPrincipalLeave.tvLeaveReason.text = "Reason: Family function in hometown."
-            binding.sectionPrincipalLeave.tvStaffLeaveBadge.text = "PENDING REVIEW"
         } else {
-            // Staff Mode: Show Staff Widgets, hide Principal Widgets
+            // Staff Modules: one live summary card (the old sample widgets were removed)
             binding.containerPrincipalWidgets.visibility = View.GONE
-            // [2026-11-21] Staff Modules: the old sample widgets (My leave status, Biometric status, Homework status,
-            // Student leave requests) are replaced by one live summary card (biometric status is on Today).
             showStaffSummaryCard()
-            return
-
-            // 1. My Leave Status Widget
-            binding.sectionStaffLeave.tvStaffLeaveAvailable.text = "24"
-            binding.sectionStaffLeave.tvStaffLeaveApproved.text = "4"
-            binding.sectionStaffLeave.tvStaffLeavePending.text = "1"
-
-            // 2. Fetch live biometric status from API in background
-            lifecycleScope.launch {
-                try {
-                    val res = withContext(Dispatchers.IO) {
-                        ApiClient.api.getBiometricTodayStatus()
-                    }
-                    if (res.isSuccessful && res.body()?.status == true) {
-                        val status = res.body()?.data?.firstOrNull()
-                        if (status?.hasPunchedIn == true) {
-                            val timeStr = status.punchInTimeFormatted ?: "08:45 AM"
-                            binding.sectionStaffBiometric.tvBiometricStatusTitle.text = "Punched In at $timeStr"
-                            binding.sectionStaffBiometric.tvBiometricShiftDetails.text = "Shift: 08:30 AM - 04:30 PM • Logged"
-                            binding.sectionStaffBiometric.tvBiometricBadge.text = "PRESENT"
-                            binding.sectionStaffBiometric.tvBiometricBadge.setTextColor(Color.parseColor("#047857"))
-                            binding.sectionStaffBiometric.tvBiometricBadge.backgroundTintList =
-                                ColorStateList.valueOf(Color.parseColor("#DEF7EC"))
-                            binding.sectionStaffBiometric.btnPunchNowOrView.text = "View Punch Details ›"
-                        } else {
-                            binding.sectionStaffBiometric.tvBiometricStatusTitle.text = "Punch In Pending"
-                            binding.sectionStaffBiometric.tvBiometricShiftDetails.text = "Shift: 08:30 AM - 04:30 PM"
-                            binding.sectionStaffBiometric.tvBiometricBadge.text = "PENDING"
-                            binding.sectionStaffBiometric.tvBiometricBadge.setTextColor(Color.parseColor("#B45309"))
-                            binding.sectionStaffBiometric.tvBiometricBadge.backgroundTintList =
-                                ColorStateList.valueOf(Color.parseColor("#FEF3C7"))
-                            binding.sectionStaffBiometric.btnPunchNowOrView.text = "Punch Attendance ›"
-                        }
-                    } else {
-                        setDefaultBiometricStatus()
-                    }
-                } catch (_: Exception) {
-                    setDefaultBiometricStatus()
-                }
-            }
-
-            // 3. Homework Status Widget
-            binding.sectionStaffHomework.tvHomeworkSubjectClass.text = "MATHEMATICS • STD IX-A"
-            binding.sectionStaffHomework.tvHomeworkTitle.text = "Chapter 4: Linear Equations Exercise 4.2"
-            binding.sectionStaffHomework.tvHomeworkDueDate.text = "Due: Tomorrow 05:00 PM"
-            binding.sectionStaffHomework.tvSubmissionCountLabel.text = "24 / 30 Students Submitted"
-            binding.sectionStaffHomework.tvSubmissionPct.text = "80%"
-            binding.sectionStaffHomework.progressHomeworkSubmissions.progress = 80
-
-            // 4. Student Leave Requests Widget
-            binding.sectionStaffStudentLeave.tvStudentName.text = "Swetha Mythili (Roll: 14)"
-            binding.sectionStaffStudentLeave.tvStudentClassSec.text = "Class Std IX-A • General Section"
-            binding.sectionStaffStudentLeave.tvStudentLeaveDates.text = "Sick Leave • 19 Nov 2026 → 20 Nov 2026 (2 Days)"
-            binding.sectionStaffStudentLeave.tvStudentLeaveReason.text = "Reason: High fever and doctor advised 2 days rest."
-            binding.sectionStaffStudentLeave.tvStudentLeaveBadge.text = "PENDING"
-        }
-    }
-
-    private fun setDefaultBiometricStatus() {
-        _binding?.let { b ->
-            b.sectionStaffBiometric.tvBiometricStatusTitle.text = "Punched In at 08:45 AM"
-            b.sectionStaffBiometric.tvBiometricShiftDetails.text = "Shift: 08:30 AM - 04:30 PM • 4h 15m logged"
-            b.sectionStaffBiometric.tvBiometricBadge.text = "PRESENT"
-            b.sectionStaffBiometric.tvBiometricBadge.setTextColor(Color.parseColor("#047857"))
-            b.sectionStaffBiometric.tvBiometricBadge.backgroundTintList =
-                ColorStateList.valueOf(Color.parseColor("#DEF7EC"))
-            b.sectionStaffBiometric.btnPunchNowOrView.text = "Punch Attendance ›"
         }
     }
 

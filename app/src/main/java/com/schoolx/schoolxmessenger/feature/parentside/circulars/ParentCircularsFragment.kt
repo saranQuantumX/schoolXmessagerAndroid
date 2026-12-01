@@ -68,7 +68,7 @@ class ParentCircularsFragment : Fragment() {
 
     private fun setupChildInfo() {
         val child = SessionManager.selectedChild
-        val childName = child?.name ?: "Kavya Shanmugam"
+        val childName = child?.name ?: "Student" // [2026-12-01] no sample name
         val std = child?.standardName ?: "5"
         val sec = child?.sectionName ?: "A"
         val formattedStd = if (std.startsWith("Grade", ignoreCase = true) || std.startsWith("Class", ignoreCase = true)) std else "Grade $std"

@@ -230,6 +230,12 @@
         <item name="android:maxLines">1</item>
         <item name="android:ellipsize">none</item>
     </style>
+    <style name="SXActivityAnimation" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/sx_open_enter</item>
+        <item name="android:activityOpenExitAnimation">@anim/sx_open_exit</item>
+        <item name="android:activityCloseEnterAnimation">@anim/sx_close_enter</item>
+        <item name="android:activityCloseExitAnimation">@anim/sx_close_exit</item>
+    </style>
     <style name="Theme.SchoolXMessenger" parent="Theme.Material3.DayNight.NoActionBar">
         
         <item name="colorPrimary">@color/primary</item>
@@ -251,6 +257,9 @@
 
         
         <item name="bottomNavigationStyle">@style/Widget.App.BottomNavigationView</item>
+
+        
+        <item name="android:windowAnimationStyle">@style/SXActivityAnimation</item>
     </style>
     <style name="Theme.SchoolXMessenger.LightHeader" parent="Theme.SchoolXMessenger">
         <item name="android:statusBarColor">@color/screen_background</item>

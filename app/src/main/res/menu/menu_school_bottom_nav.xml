@@ -13,10 +13,8 @@
         android:id="@+id/nav_school_messages"
         android:icon="@drawable/ic_message"
         android:title="Messages" />
-    <item
-        android:id="@+id/nav_school_attendance"
-        android:icon="@drawable/ic_calendar"
-        android:title="Attendance" />
+    <!-- [2026-12-01] Attendance tab removed: 4 tabs like iOS (Today, Modules, Messages, Profile).
+         Attendance opens from Modules and from the Today cards. -->
     <item
         android:id="@+id/nav_school_profile"
         android:icon="@drawable/ic_person"

@@ -310,7 +310,7 @@ private fun Switcher(title: String, subtitle: String?, canNext: Boolean, onPrev:
 @Composable
 private fun StatCard(value: String, label: String, color: Color, modifier: Modifier = Modifier) {
     Column(modifier.sxCard(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(value, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = color, maxLines = 1)
+        Text(value, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = color, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis /* [2026-12-01] no half-cut letters on small phones / big fonts */)
         Text(label, style = SX.caption, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
@@ -416,7 +416,7 @@ private fun SessionPicker(selected: AttSession, onPick: (AttSession) -> Unit) {
                     .semantics { contentDescription = "${s.label}${if (on) ", selected" else ""}" },
                 contentAlignment = Alignment.Center
             ) {
-                Text(s.label, fontSize = 13.5.sp, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium, color = if (on) SX.indigo else SX.muted, maxLines = 1)
+                Text(s.label, fontSize = 13.5.sp, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium, color = if (on) SX.indigo else SX.muted, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis /* [2026-12-01] no half-cut letters on small phones / big fonts */)
             }
         }
     }
@@ -773,7 +773,7 @@ private fun CountPill(s: AttStatus, n: Int, label: String, modifier: Modifier) {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text("$n", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = s.fg)
-        Text(label, style = SX.caption.copy(color = SX.ink.copy(alpha = 0.75f)), maxLines = 1)
+        Text(label, style = SX.caption.copy(color = SX.ink.copy(alpha = 0.75f)), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis /* [2026-12-01] no half-cut letters on small phones / big fonts */)
     }
 }
 
@@ -791,7 +791,7 @@ private fun StudentRow(s: AttRosterStudent, m: MarkState, editable: Boolean, onL
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(32.dp).clip(CircleShape).background(if (st == AttStatus.PRESENT) SX.tint else st.fg), contentAlignment = Alignment.Center) {
-                Text(shortRoll(s.roll), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (st == AttStatus.PRESENT) SX.indigo else Color.White, maxLines = 1)
+                Text(shortRoll(s.roll), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (st == AttStatus.PRESENT) SX.indigo else Color.White, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis /* [2026-12-01] no half-cut letters on small phones / big fonts */)
             }
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
@@ -819,7 +819,7 @@ private fun StudentRow(s: AttRosterStudent, m: MarkState, editable: Boolean, onL
                         .semantics { contentDescription = "${s.name}: ${option.label}${if (on) ", selected" else ""}" },
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(option.chip, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = if (on) Color.White else option.fg, maxLines = 1)
+                    Text(option.chip, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = if (on) Color.White else option.fg, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis /* [2026-12-01] no half-cut letters on small phones / big fonts */)
                 }
             }
         }
@@ -925,7 +925,7 @@ private fun DayReportScreen(route: AttRoute.DayReport, scope: CoroutineScope, on
                                         horizontalAlignment = Alignment.CenterHorizontally
                                     ) {
                                         Text("${n(s)}", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = if (on) Color.White else s.fg)
-                                        Text(label, fontSize = 11.5.sp, color = if (on) Color.White else SX.ink.copy(alpha = 0.75f), maxLines = 1)
+                                        Text(label, fontSize = 11.5.sp, color = if (on) Color.White else SX.ink.copy(alpha = 0.75f), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis /* [2026-12-01] no half-cut letters on small phones / big fonts */)
                                     }
                                 }
                             }
@@ -975,7 +975,7 @@ private fun DayStudentRow(s: AttRosterStudent, view: AttSession, fnTaken: Boolea
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(Modifier.size(32.dp).clip(CircleShape).background(if (st == AttStatus.PRESENT) SX.tint else st.bg), contentAlignment = Alignment.Center) {
-            Text(shortRoll(s.roll), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (st == AttStatus.PRESENT) SX.indigo else st.fg, maxLines = 1)
+            Text(shortRoll(s.roll), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (st == AttStatus.PRESENT) SX.indigo else st.fg, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis /* [2026-12-01] no half-cut letters on small phones / big fonts */)
         }
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
@@ -1092,7 +1092,7 @@ private fun ReportStudentRow(s: AttReportStudent, expanded: Boolean, onClick: ()
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).clickable(onClick = onClick).sxCard(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(34.dp).clip(CircleShape).background(SX.tint), contentAlignment = Alignment.Center) {
-                Text(shortRoll(s.roll), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = SX.indigo, maxLines = 1)
+                Text(shortRoll(s.roll), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = SX.indigo, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis /* [2026-12-01] no half-cut letters on small phones / big fonts */)
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {

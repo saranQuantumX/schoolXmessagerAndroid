@@ -61,31 +61,32 @@ class ParentMainActivity : AppCompatActivity() {
 
         setupBottomNavigation()
         if (savedInstanceState == null) {
-            loadFragment(todayFragment)
+            loadFragment("today") { todayFragment }
         }
     }
 
     private fun setupBottomNavigation() {
+        binding.bottomNav.setOnItemReselectedListener { } // [2026-12-01] tapping the open tab again doesn't reload it
         binding.bottomNav.setOnItemSelectedListener { item ->
             when (item.itemId) {
                 R.id.nav_today -> {
-                    loadFragment(todayFragment)
+                    loadFragment("today") { todayFragment }
                     true
                 }
                 R.id.nav_home -> {
-                    loadFragment(homeFragment)
+                    loadFragment("modules") { homeFragment }
                     true
                 }
                 R.id.nav_homework -> {
-                    loadFragment(homeworkFragment)
+                    loadFragment("homework") { homeworkFragment }
                     true
                 }
                 R.id.nav_circulars -> {
-                    loadFragment(circularsFragment)
+                    loadFragment("from_school") { circularsFragment }
                     true
                 }
                 R.id.nav_profile -> {
-                    loadFragment(profileFragment)
+                    loadFragment("profile") { profileFragment }
                     true
                 }
                 else -> false
@@ -102,10 +103,9 @@ class ParentMainActivity : AppCompatActivity() {
         }
     }
 
-    private fun loadFragment(fragment: Fragment) {
-        supportFragmentManager.beginTransaction()
-            .replace(R.id.fragmentContainer, fragment)
-            .commit()
+    // [2026-12-01] tabs keep their screen (no rebuild, no loader flash, scroll position kept), like iOS
+    private fun loadFragment(tag: String, create: () -> Fragment) {
+        com.schoolx.schoolxmessenger.core.utils.TabHost.show(this, R.id.fragmentContainer, tag, create)
     }
 }
 

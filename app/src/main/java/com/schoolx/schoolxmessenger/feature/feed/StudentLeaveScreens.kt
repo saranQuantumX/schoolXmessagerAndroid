@@ -488,7 +488,7 @@ private fun DetailBody(d: SLDetail) {
 private fun InsightTile(value: String, label: String, sub: String, tone: Color, modifier: Modifier) {
     Column(modifier.clip(RoundedCornerShape(14.dp)).background(Color.White).border(1.dp, SX.hairline, RoundedCornerShape(14.dp)).padding(vertical = 10.dp, horizontal = 4.dp).semantics(mergeDescendants = true) {},
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        Text(value, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = tone, maxLines = 1)
+        Text(value, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = tone, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis /* [2026-12-01] no half-cut letters on small phones / big fonts */)
         Text(label, style = SX.captionBold)
         Text(sub, fontSize = 10.5.sp, color = SX.muted, textAlign = TextAlign.Center, maxLines = 2)
     }

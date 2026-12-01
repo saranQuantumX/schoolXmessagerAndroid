@@ -168,12 +168,8 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private fun navigateAfterLogin() {
-        val mobile = binding.phoneEditText.text.toString().trim()
-        val intent = Intent(this, OtpActivity::class.java).apply {
-            putExtra("mobile", mobile)
-            putExtra("is_from_login", true)
-        }
-        startActivity(intent)
-        finish()
+        // [2026-12-01] The password was already checked by the server. The old step opened a fake OTP
+        // screen pre-filled with 123456 that verified nothing, so go straight to the right home screen.
+        AuthNavigator.navigateAfterAuth(this)
     }
 }

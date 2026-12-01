@@ -64,6 +64,10 @@
         "source": "com.schoolx.schoolxmessenger.app-main-71:/drawable/ic_share.xml"
     },
     {
+        "merged": "com.schoolx.schoolxmessenger.app-debug-69:/anim_sx_close_exit.xml.flat",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/anim/sx_close_exit.xml"
+    },
+    {
         "merged": "com.schoolx.schoolxmessenger.app-debug-69:/drawable_bg_event_card_gradient.xml.flat",
         "source": "com.schoolx.schoolxmessenger.app-main-71:/drawable/bg_event_card_gradient.xml"
     },
@@ -78,6 +82,10 @@
     {
         "merged": "com.schoolx.schoolxmessenger.app-debug-69:/layout_fragment_parent_dashboard.xml.flat",
         "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/fragment_parent_dashboard.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-debug-69:/anim_sx_open_enter.xml.flat",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/anim/sx_open_enter.xml"
     },
     {
         "merged": "com.schoolx.schoolxmessenger.app-debug-69:/layout_fragment_parent_profile.xml.flat",
@@ -232,6 +240,10 @@
         "source": "com.schoolx.schoolxmessenger.app-main-71:/drawable/ic_delete.xml"
     },
     {
+        "merged": "com.schoolx.schoolxmessenger.app-debug-69:/anim_sx_close_enter.xml.flat",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/anim/sx_close_enter.xml"
+    },
+    {
         "merged": "com.schoolx.schoolxmessenger.app-debug-69:/layout_bottom_sheet_add_geofence_location.xml.flat",
         "source": "com.schoolx.schoolxmessenger.app-main-71:/layout/bottom_sheet_add_geofence_location.xml"
     },
@@ -246,6 +258,10 @@
     {
         "merged": "com.schoolx.schoolxmessenger.app-debug-69:/drawable_bg_gradient_student.xml.flat",
         "source": "com.schoolx.schoolxmessenger.app-main-71:/drawable/bg_gradient_student.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-debug-69:/anim_sx_open_exit.xml.flat",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/anim/sx_open_exit.xml"
     },
     {
         "merged": "com.schoolx.schoolxmessenger.app-debug-69:/layout_item_dashboard_strength_section.xml.flat",

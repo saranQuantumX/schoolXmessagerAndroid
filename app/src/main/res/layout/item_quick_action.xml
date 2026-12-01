@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- [2026-11-21] Same tile as Today's "Quick create": light rounded square, indigo icon, name centred below.
+<!-- [2026-11-29] labels wrap to 3 lines ("Staff Attendance Report" was cut to "Staff Attendance R…").
+     [2026-11-21] Same tile as Today's "Quick create": light rounded square, indigo icon, name centred below.
      Ids are unchanged (iconBgView, iconImageView, titleLabel) so ItemQuickActionBinding keeps working. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -37,7 +38,9 @@
         android:layout_marginTop="6dp"
         android:ellipsize="end"
         android:gravity="center_horizontal"
-        android:maxLines="2"
+        android:maxLines="3"
+        android:lineSpacingExtra="1dp"
+        android:breakStrategy="balanced"
         android:textColor="#111827"
         android:textSize="12sp"
         android:fontFamily="sans-serif-medium"

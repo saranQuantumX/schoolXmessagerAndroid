@@ -48,7 +48,7 @@ class SchoolProfileFragment : Fragment() {
         val school = principalSchool?.schoolName ?: staff?.schoolName ?: "St. Xavier International Academy"
         val empId = staff?.staffIdNumber ?: principalSchool?.schoolCode ?: "EMP-402"
         val priorityLabel = principalSchool?.priorityLabel ?: staff?.priorityLabel ?: "Faculty"
-        val mobile = SessionManager.currentUser?.mobileNumber ?: SessionManager.savedMobileNumber ?: "+91 98765 43210"
+        val mobile = SessionManager.currentUser?.mobileNumber ?: SessionManager.savedMobileNumber ?: "" // [2026-12-01] no sample number
 
         binding.tvStaffName.text = name
         binding.tvStaffRole.text = "$role • $priorityLabel"

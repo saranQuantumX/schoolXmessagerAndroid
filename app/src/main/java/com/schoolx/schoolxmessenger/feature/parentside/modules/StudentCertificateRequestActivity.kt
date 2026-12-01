@@ -25,10 +25,8 @@ data class CertificateRequestHistory(
 class StudentCertificateRequestActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityStudentCertificateRequestBinding
-    private val historyList = mutableListOf(
-        CertificateRequestHistory("CERT-9082", "Bonafide Certificate", "Passport Application", "Requested on 02 Nov 2026 • Ready for collection", "Approved"),
-        CertificateRequestHistory("CERT-8711", "Fee Paid Certificate", "Income Tax Reimbursement", "Requested on 14 Oct 2026 • Dispatched digitally", "Approved")
-    )
+    // [2026-12-01] Sample history rows removed (screen is hidden until a real certificate API exists).
+    private val historyList = mutableListOf<CertificateRequestHistory>()
     private lateinit var adapter: HistoryAdapter
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -39,7 +37,7 @@ class StudentCertificateRequestActivity : AppCompatActivity() {
         StatusBarUtils.initStatusBar(this, binding.headerView)
 
         val child = SessionManager.selectedChild
-        val childName = child?.name ?: "Kavya Shanmugam"
+        val childName = child?.name ?: "Student" // [2026-12-01] no sample name
         val std = child?.standardName ?: "5"
 
         binding.tvHeaderSubtitle.text = "$childName • Class $std Official Documents"

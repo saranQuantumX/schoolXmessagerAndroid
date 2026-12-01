@@ -215,8 +215,8 @@ fun StaffSummaryCard(onStudentLeaves: () -> Unit, onLowAttendance: () -> Unit, o
 @Composable
 private fun Stat(value: String, label: String, fg: Color, bg: Color, modifier: Modifier) {
     Column(modifier.clip(RoundedCornerShape(14.dp)).background(bg).padding(vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(value, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = fg, maxLines = 1)
-        Text(label, fontSize = 11.5.sp, color = SX.ink.copy(alpha = 0.75f), maxLines = 1)
+        Text(value, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = fg, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis /* [2026-12-01] no half-cut letters on small phones / big fonts */)
+        Text(label, fontSize = 11.5.sp, color = SX.ink.copy(alpha = 0.75f), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis /* [2026-12-01] no half-cut letters on small phones / big fonts */)
     }
 }
 

@@ -211,22 +211,28 @@ private val childSubtitle: String get() = listOf(FeedSession.childName, FeedSess
 // MARK: - Homework (parent tab)
 
 @Composable
-fun ParentHomeworkScreen(onBack: (() -> Unit)? = null) {
+fun ParentHomeworkScreen(onBack: (() -> Unit)? = null, refreshKey: Int = 0) {
     var data by remember { mutableStateOf<SAHomeworkList?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var filter by remember { mutableStateOf("due") }
     var open by remember { mutableStateOf<SAHomeworkList.Row?>(null) }
     var reload by remember { mutableStateOf(0) }
     val scope = rememberCoroutineScope()
-    LaunchedEffect(reload) {
-        try { data = FeedApi.parentHomework(FeedSession.studentId); error = null } catch (e: Exception) { error = e.message }
+    val hwCtx = LocalContext.current
+    var loadedFor by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(reload, refreshKey) {
+        // [2026-12-01] another child picked since the last load: don't show the old child's list meanwhile
+        val sid = FeedSession.studentId
+        if (loadedFor != null && loadedFor != sid) data = null
+        try { data = FeedApi.parentHomework(sid); loadedFor = sid; error = null } catch (e: Exception) { if (data == null) error = e.message }
     }
     fun toggle(r: SAHomeworkList.Row) {
         if (!r.canTick) return
         val done = !r.done
         val newStatus = if (done) "done" else when { r.dueDate == null -> "no_date"; r.dueDate >= SAFmt.today() -> "due"; else -> "overdue" }
         data = data?.copy(rows = data!!.rows.map { if (it.id == r.id) it.copy(done = done, status = newStatus) else it })
-        scope.launch { try { FeedApi.parentHomeworkDone(r.id, FeedSession.studentId, done) } catch (_: Exception) { reload++ } }
+        // [2026-12-01] say so when the tick can't be saved (it used to flip back with no message)
+        scope.launch { try { FeedApi.parentHomeworkDone(r.id, FeedSession.studentId, done) } catch (e: Exception) { reload++; android.widget.Toast.makeText(hwCtx, "Couldn't save. Check your internet and try again.", android.widget.Toast.LENGTH_SHORT).show() } }
     }
     SAScaffold("Homework", childSubtitle, onBack) {
         val d = data
@@ -282,9 +288,10 @@ private fun HomeworkCard(r: SAHomeworkList.Row, onToggle: () -> Unit, onOpen: ()
             if (r.done) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked,
             if (r.done) "Done. Tap to mark not done" else "Mark as done",
             tint = if (r.done) SX.green else if (r.canTick) SX.muted else SX.hairline,
-            modifier = Modifier.size(26.dp).clip(CircleShape).clickable(enabled = r.canTick, onClick = onToggle)
+            // [2026-12-01] 40dp tap area around the 26dp circle (it was hard to hit with a finger)
+            modifier = Modifier.size(40.dp).clip(CircleShape).clickable(enabled = r.canTick, onClick = onToggle).padding(7.dp)
         )
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(5.dp))  // + the 7dp tap padding = the old 12dp gap
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (r.subject.isNotEmpty()) SXTag(r.subject)

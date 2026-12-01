@@ -50,33 +50,29 @@ class SchoolMainActivity : AppCompatActivity() {
 
         if (savedInstanceState == null) {
             // [2026-11-21] Phase 2: open on Today (principal overview or teacher day)
-            switchFragment(com.schoolx.schoolxmessenger.feature.feed.StaffTodayFragment())
+            switchFragment("today") { com.schoolx.schoolxmessenger.feature.feed.StaffTodayFragment() }
         }
 
+        binding.bottomNav.setOnItemReselectedListener { } // [2026-12-01] tapping the open tab again doesn't reload it
         binding.bottomNav.setOnItemSelectedListener { item ->
             when (item.itemId) {
                 R.id.nav_school_today -> {
-                    switchFragment(com.schoolx.schoolxmessenger.feature.feed.StaffTodayFragment())
+                    switchFragment("today") { com.schoolx.schoolxmessenger.feature.feed.StaffTodayFragment() }
                     true
                 }
                 R.id.nav_school_dashboard -> {
-                    switchFragment(SchoolDashboardFragment())
+                    switchFragment("modules") { SchoolDashboardFragment() }
                     true
                 }
                 R.id.nav_school_messages -> {
                     // [2026-11-21] New Messages hub (Create -> Recipients -> Review, Sent with "N / M seen",
                     // Remind, Who read it, From management). The old screen opens from "Earlier messages".
-                    switchFragment(com.schoolx.schoolxmessenger.feature.feed.StaffMessagesHubFragment())
+                    switchFragment("messages") { com.schoolx.schoolxmessenger.feature.feed.StaffMessagesHubFragment() }
                     true
-                }
-                R.id.nav_school_attendance -> {
-                    // [2026-11-21] New attendance screens
-                    startActivity(com.schoolx.schoolxmessenger.feature.feed.AttendanceActivity.markIntent(this))
-                    false
                 }
                 R.id.nav_school_profile -> {
                     // [2026-11-22] real details from the server + edit + photo (old screen showed sample data)
-                    switchFragment(com.schoolx.schoolxmessenger.feature.feed.MyProfileFragment.newInstance(isParent = false))
+                    switchFragment("profile") { com.schoolx.schoolxmessenger.feature.feed.MyProfileFragment.newInstance(isParent = false) }
                     true
                 }
                 else -> false
@@ -84,10 +80,9 @@ class SchoolMainActivity : AppCompatActivity() {
         }
     }
 
-    private fun switchFragment(fragment: Fragment) {
-        supportFragmentManager.beginTransaction()
-            .replace(R.id.fragmentContainer, fragment)
-            .commit()
+    // [2026-12-01] tabs keep their screen (no rebuild, no loader flash, scroll position kept), like iOS
+    private fun switchFragment(tag: String, create: () -> Fragment) {
+        com.schoolx.schoolxmessenger.core.utils.TabHost.show(this, R.id.fragmentContainer, tag, create)
     }
 }
 

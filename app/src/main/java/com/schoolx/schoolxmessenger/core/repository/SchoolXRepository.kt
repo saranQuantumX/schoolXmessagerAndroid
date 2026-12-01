@@ -381,34 +381,10 @@ class SchoolXRepository {
 
     suspend fun getEmergencyNotices(): List<ImportantNotice> = withContext(Dispatchers.IO) {
         val todayStr = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
-        val displayDate = SimpleDateFormat("dd MMM yyyy", Locale.getDefault()).format(Date())
-
-        val allNotices = listOf(
-            ImportantNotice(
-                id = "emg_notice_1",
-                title = "Urgent: Severe Rain Alert - Half Day Closure",
-                summary = "Due to heavy cyclone rainfall warnings issued by the district collector, the school will disperse early today at 12:30 PM. School buses will operate on normal routes starting 12:45 PM.",
-                dateText = displayDate,
-                postedDate = todayStr,
-                isEmergency = true,
-                audioUrl = "emergency_voice_alert.mp3",
-                audioDurationSeconds = 42,
-                category = "Emergency Advisory",
-                postedBy = "Principal Office"
-            ),
-            ImportantNotice(
-                id = "emg_notice_2",
-                title = "Special Advisory: Annual Science Olympiad Reporting",
-                summary = "Selected students representing standard 5 and standard 8 must report to Room 104 with their school ID cards before 09:00 AM tomorrow.",
-                dateText = displayDate,
-                postedDate = todayStr,
-                isEmergency = true,
-                category = "Academic Alert",
-                postedBy = "Science Department"
-            )
-        )
-
-        val combined = customEmergencyNotices + allNotices
+        // [2026-12-01] Removed the two hard-coded sample alerts ("Severe Rain Alert - Half Day Closure",
+        // "Science Olympiad Reporting") that showed on every dashboard as if the school had sent them.
+        // Only emergency notices actually posted from this device / the server are shown now.
+        val combined = customEmergencyNotices.toList()
         // Filter: only show if posted date matches today AND not dismissed by user
         combined.filter { notice ->
             val isToday = notice.postedDate == null || notice.postedDate == todayStr

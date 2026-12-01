@@ -101,6 +101,9 @@ class InboxModel(val audience: InboxAudience) : ViewModel() {
     var filter by mutableStateOf("all")
     var nextCursor by mutableStateOf<String?>(null)
     var isLoading by mutableStateOf(false)
+    // [2026-12-01] top spinner only for a pull-down (like iOS); background reloads (app resume, push, filters, next page) stay silent, and it always stops within 20 s
+    var refreshing by mutableStateOf(false)
+    fun refresh() { refreshing = true; if (!isLoading) load() else refreshing = false }
     var errorMessage by mutableStateOf<String?>(null)
     var studentId by mutableStateOf(FeedSession.studentId)
 
@@ -118,16 +121,16 @@ class InboxModel(val audience: InboxAudience) : ViewModel() {
         viewModelScope.launch {
             try {
                 val cursor = if (reset) null else nextCursor
-                val page = when (audience) {
+                val page = kotlinx.coroutines.withTimeout(20_000) { when (audience) {
                     InboxAudience.PARENT -> FeedApi.inboxForStudent(studentId.orEmpty(), type, state, cursor)
                     InboxAudience.STAFF -> FeedApi.inboxForStaff(FeedSession.staffId, FeedSession.schoolId, type, state, cursor)
-                }
+                } }
                 if (reset) items.clear()
                 items.addAll(page.items)
                 unread = page.unreadCount ?: 0
                 ackPending = page.ackPendingCount ?: 0
                 nextCursor = page.nextCursor
-            } catch (e: Exception) { errorMessage = e.message } finally { isLoading = false }
+            } catch (e: Exception) { errorMessage = e.message } finally { isLoading = false; refreshing = false }
         }
     }
 
@@ -207,7 +210,7 @@ fun InboxScreen(model: InboxModel, showsHeader: Boolean = true, lockedTitle: Str
                 SXChip(label, selected = model.filter == key, count = count) { model.filter = key; model.load() }
             }
         }
-        PullToRefreshBox(isRefreshing = model.isLoading && model.items.isNotEmpty(), onRefresh = { model.load() }, modifier = Modifier.weight(1f)) {
+        PullToRefreshBox(isRefreshing = model.refreshing, onRefresh = { model.refresh() }, modifier = Modifier.weight(1f)) {
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (model.items.isEmpty() && !model.isLoading) item {
                     SXEmptyState(Icons.Filled.Inbox, lockedTitle?.let { "No ${it.lowercase(Locale.US)} yet" } ?: if (model.filter == "all") "Nothing yet" else "Nothing here",
@@ -434,7 +437,7 @@ fun SXAttachments(list: List<FeedAttachment>, onOpen: (String) -> Unit, onRemove
                 Box(Modifier.size(38.dp).clip(RoundedCornerShape(8.dp)).background(if (a.isVideo()) SX.tint else SX.redBg), contentAlignment = Alignment.Center) {
                     // [2026-11-25] videos get a play badge
                     if (a.isVideo()) Icon(Icons.Filled.PlayArrow, "Video", tint = SX.indigo, modifier = Modifier.size(20.dp))
-                    else Text(a.typeLabel(), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = SX.red, maxLines = 1)
+                    else Text(a.typeLabel(), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = SX.red, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis /* [2026-12-01] no half-cut letters on small phones / big fonts */)
                 }
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
@@ -471,6 +474,9 @@ class SentHistoryModel : ViewModel() {
     var filter by mutableStateOf("all")
     var wholeSchool by mutableStateOf(false)
     var isLoading by mutableStateOf(false)
+    // [2026-12-01] top spinner only for a pull-down (like iOS); background reloads (app resume, push, filters, next page) stay silent, and it always stops within 20 s
+    var refreshing by mutableStateOf(false)
+    fun refresh() { refreshing = true; if (!isLoading) load() else refreshing = false }
     var nextCursor by mutableStateOf<String?>(null)
     var toast by mutableStateOf<String?>(null)
     var errorMessage by mutableStateOf<String?>(null)
@@ -480,17 +486,17 @@ class SentHistoryModel : ViewModel() {
         isLoading = true
         viewModelScope.launch {
             try {
-                val page = FeedApi.sent(
+                val page = kotlinx.coroutines.withTimeout(20_000) { FeedApi.sent(
                     FeedSession.schoolId,
                     type = if (filter == "scheduled") "all" else filter,
                     status = if (filter == "scheduled") "scheduled" else "",
                     scope = if (wholeSchool) "school" else "mine",
                     cursor = if (reset) null else nextCursor
-                )
+                ) }
                 if (reset) items.clear()
                 items.addAll(page.items)
                 nextCursor = page.nextCursor
-            } catch (e: Exception) { errorMessage = e.message } finally { isLoading = false }
+            } catch (e: Exception) { errorMessage = e.message } finally { isLoading = false; refreshing = false }
         }
     }
 
@@ -524,7 +530,7 @@ fun SentHistoryScreen(model: SentHistoryModel, canSeeWholeSchool: Boolean, locke
             }
             // [2026-11-22] No "Whole school" switch: everyone (principal too) sees only what THEY sent.
             // The receivers see a post in their inbox; the principal does not see staff messages here.
-            PullToRefreshBox(isRefreshing = model.isLoading && model.items.isNotEmpty(), onRefresh = { model.load() }, modifier = Modifier.weight(1f)) {
+            PullToRefreshBox(isRefreshing = model.refreshing, onRefresh = { model.refresh() }, modifier = Modifier.weight(1f)) {
                 LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     if (model.items.isEmpty() && !model.isLoading) item {
                         SXEmptyState(Icons.AutoMirrored.Filled.Send, "Nothing sent yet", if (lockedType) "Tap the button below to create the first one. It will appear here with how many have seen it." else "Messages, voice notes and notices you send will appear here with how many have seen them.")

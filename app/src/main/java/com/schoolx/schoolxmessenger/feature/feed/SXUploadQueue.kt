@@ -357,7 +357,7 @@ private fun SXPendingRow(f: SXPendingFile, onRemove: (() -> Unit)?) {
     val size = android.text.format.Formatter.formatShortFileSize(context, f.size)
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(SX.canvas).padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(38.dp).clip(RoundedCornerShape(8.dp)).background(SX.redBg), contentAlignment = Alignment.Center) {
-            Text(sxDocBadge(f.name), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = SX.red, maxLines = 1)
+            Text(sxDocBadge(f.name), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = SX.red, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis /* [2026-12-01] no half-cut letters on small phones / big fonts */)
         }
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -369,7 +369,7 @@ private fun SXPendingRow(f: SXPendingFile, onRemove: (() -> Unit)?) {
                     SXUploadStatus.DONE -> "$size · uploaded"
                     SXUploadStatus.FAILED -> "Upload stopped · tap Send to try again"
                 },
-                style = SX.caption.copy(color = if (f.status == SXUploadStatus.FAILED) SX.red else SX.muted), maxLines = 1
+                style = SX.caption.copy(color = if (f.status == SXUploadStatus.FAILED) SX.red else SX.muted), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis /* [2026-12-01] no half-cut letters on small phones / big fonts */
             )
             if (f.status == SXUploadStatus.UPLOADING) LinearProgressIndicator(progress = { f.progress }, color = SX.indigo, modifier = Modifier.fillMaxWidth())
         }

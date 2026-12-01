@@ -45,6 +45,12 @@ class ForgotPasswordActivity : AppCompatActivity() {
                     binding.progressBar.visibility = View.GONE
                     binding.btnSendOtp.isEnabled = true
 
+                    // [2026-12-01] Only go to the OTP screen when the server actually sent the OTP.
+                    val body = resp.body()
+                    if (!resp.isSuccessful || body?.status != true) {
+                        Toast.makeText(this@ForgotPasswordActivity, body?.message ?: "Couldn't send the OTP. Please check the mobile number and try again.", Toast.LENGTH_LONG).show()
+                        return@launch
+                    }
                     val intent = Intent(this@ForgotPasswordActivity, OtpActivity::class.java).apply {
                         putExtra("mobile", mobile)
                         putExtra("resetToken", resp.body()?.data?.firstOrNull()?.resetToken ?: "")
@@ -54,13 +60,8 @@ class ForgotPasswordActivity : AppCompatActivity() {
                 } catch (e: Exception) {
                     binding.progressBar.visibility = View.GONE
                     binding.btnSendOtp.isEnabled = true
-                    // Proceed to OTP with mock token
-                    val intent = Intent(this@ForgotPasswordActivity, OtpActivity::class.java).apply {
-                        putExtra("mobile", mobile)
-                        putExtra("resetToken", "mock_reset_token_123")
-                    }
-                    startActivity(intent)
-                    finish()
+                    // [2026-12-01] No more "mock_reset_token_123" pass-through: show the real network error.
+                    Toast.makeText(this@ForgotPasswordActivity, "No internet connection or server not reachable. Please try again.", Toast.LENGTH_LONG).show()
                 }
             }
         }

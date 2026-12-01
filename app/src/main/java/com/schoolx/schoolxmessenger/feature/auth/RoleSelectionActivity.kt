@@ -197,49 +197,8 @@ class RoleSelectionActivity : AppCompatActivity() {
             }
         }
 
-        // Fallback to mock profiles ONLY if zero profiles found in session (matches iOS lines 138-177)
-        if (allProfiles.isEmpty()) {
-            allProfiles.addAll(
-                listOf(
-                    RoleProfile(
-                        id = "t1",
-                        type = RoleType.TEACHING,
-                        name = "SARANRAJ SHANMUGAM",
-                        subtext1 = "கலியச்சி பிள்ளைமெட்ரிக்",
-                        subtext2 = "சோதனை டெமோ",
-                        schoolName = "SAVYASASY BIOMETRIC TESTING DEMO",
-                        footerText = "Teaching Staff"
-                    ),
-                    RoleProfile(
-                        id = "t2",
-                        type = RoleType.TEACHING,
-                        name = "KARTHIK M",
-                        subtext1 = "Senior Faculty",
-                        subtext2 = "Computer Science",
-                        schoolName = "VAGGYSVARI VIDALAYA SR. SEC. SCHOOL",
-                        footerText = "Teaching Staff"
-                    ),
-                    RoleProfile(
-                        id = "s1",
-                        type = RoleType.STUDENT,
-                        name = "Kavya Shanmugam",
-                        subtext1 = "Class 5 - Sec A",
-                        subtext2 = "Roll No: 05 • Adm No: ADM5012",
-                        schoolName = "Oakridge International Global School",
-                        footerText = "5th Grade (Child 1)"
-                    ),
-                    RoleProfile(
-                        id = "s2",
-                        type = RoleType.STUDENT,
-                        name = "Rohan Shanmugam",
-                        subtext1 = "Class 10 - Sec B",
-                        subtext2 = "Roll No: 24 • Adm No: ADM10045",
-                        schoolName = "Oakridge International Global School",
-                        footerText = "10th Grade (Child 2)"
-                    )
-                )
-            )
-        }
+        // [2026-12-01] Removed the sample profiles ("SARANRAJ SHANMUGAM", "Kavya Shanmugam", Oakridge...)
+        // that appeared when the session had none. Only the signed-in account's real profiles are listed.
 
         // Auto-select role tab that has available profiles (matches iOS lines 181-190)
         val hasTeaching = hasTeachingProfiles()

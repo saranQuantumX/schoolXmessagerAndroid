@@ -22,6 +22,16 @@
 
         <!-- Bottom Navigation Bar Styling -->
         <item name="bottomNavigationStyle">@style/Widget.App.BottomNavigationView</item>
+
+        <!-- [2026-12-01] screens open and close with the iOS side slide (was the Android fade/zoom) -->
+        <item name="android:windowAnimationStyle">@style/SXActivityAnimation</item>
+    </style>
+
+    <style name="SXActivityAnimation" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/sx_open_enter</item>
+        <item name="android:activityOpenExitAnimation">@anim/sx_open_exit</item>
+        <item name="android:activityCloseEnterAnimation">@anim/sx_close_enter</item>
+        <item name="android:activityCloseExitAnimation">@anim/sx_close_exit</item>
     </style>
 
     <!-- Clean iOS-style Bottom Navigation Style (MaterialComponents) -->

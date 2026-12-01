@@ -28,13 +28,13 @@ class ParentProfileFragment : Fragment() {
         StatusBarUtils.initStatusBar(requireActivity(), binding.profileHeaderView, lightStatusBar = false)
 
         val child = SessionManager.selectedChild
-        val childName = child?.name ?: "Kavya Shanmugam"
+        val childName = child?.name ?: "Student" // [2026-12-01] no sample name
         val std = child?.standardName ?: "5"
         val sec = child?.sectionName ?: "A"
         val roll = child?.rollNumber ?: "01"
         val adm = child?.admissionNumber ?: "STU-2026-001"
         val school = child?.schoolName ?: "St. Xavier International Academy"
-        val mobile = SessionManager.currentUser?.mobileNumber ?: SessionManager.savedMobileNumber ?: "+91 98765 43210"
+        val mobile = SessionManager.currentUser?.mobileNumber ?: SessionManager.savedMobileNumber ?: "" // [2026-12-01] no sample number
 
         binding.tvProfileStudentName.text = childName
         val cleanStd = if (std.startsWith("Grade", ignoreCase = true) || std.startsWith("Class", ignoreCase = true)) std else if (std.isNotEmpty()) "Grade $std" else "Student"

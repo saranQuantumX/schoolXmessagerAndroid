@@ -139,7 +139,8 @@ class StaffMessagesFragment : Fragment() {
             binding.progressBar.visibility = View.VISIBLE
         }
         lifecycleScope.launch {
-            val emergencyLocal = repository.getEmergencyNotices().map { notice ->
+            // [2026-12-01] a failed or slow call can't leave the spinner turning (same fix as the dashboard)
+            val emergencyLocal = (try { repository.getEmergencyNotices() } catch (e: Exception) { if (e is kotlinx.coroutines.CancellationException) throw e; emptyList() }).map { notice ->
                 StaffInboxMessage(
                     id = notice.id,
                     title = notice.title,
@@ -153,10 +154,11 @@ class StaffMessagesFragment : Fragment() {
                 )
             }
 
-            val apiResult = repository.getTextMessageHistory(
-                limit = 50,
-                schoolId = SessionManager.selectedSchoolId
-            )
+            val apiResult = try {
+                kotlinx.coroutines.withTimeout(20_000) {
+                    repository.getTextMessageHistory(limit = 50, schoolId = SessionManager.selectedSchoolId)
+                }
+            } catch (e: Exception) { if (e is kotlinx.coroutines.CancellationException && e !is kotlinx.coroutines.TimeoutCancellationException) throw e; Result.failure(e) }
 
             _binding?.let { b ->
                 b.progressBar.visibility = View.GONE

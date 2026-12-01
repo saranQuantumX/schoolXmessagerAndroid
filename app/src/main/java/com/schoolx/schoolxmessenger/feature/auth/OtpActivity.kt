@@ -38,15 +38,7 @@ class OtpActivity : AppCompatActivity() {
 
         setupOtpInputs()
 
-        if (isFromLogin) {
-            // Default 123456 OTP prefilled for smooth demo and instant verification
-            binding.otp1.setText("1")
-            binding.otp2.setText("2")
-            binding.otp3.setText("3")
-            binding.otp4.setText("4")
-            binding.otp5.setText("5")
-            binding.otp6.setText("6")
-        }
+        // [2026-12-01] Removed the demo "123456" pre-fill. The user types the real code from the SMS.
         updateVerifyButtonState()
 
         startTimer(60000)
@@ -137,6 +129,11 @@ class OtpActivity : AppCompatActivity() {
         lifecycleScope.launch {
             try {
                 val resp = ApiClient.api.verifyResetOtp(VerifyResetOTPRequest(mobileNumber, otp))
+                // [2026-12-01] Move on only when the server says the code is correct.
+                if (!resp.isSuccessful || resp.body()?.status != true) {
+                    Toast.makeText(this@OtpActivity, resp.body()?.message ?: "Invalid or expired OTP code.", Toast.LENGTH_LONG).show()
+                    return@launch
+                }
                 val intent = Intent(this@OtpActivity, ResetPasswordActivity::class.java).apply {
                     putExtra("mobile", mobileNumber)
                     putExtra("otp", otp)
@@ -144,13 +141,8 @@ class OtpActivity : AppCompatActivity() {
                 startActivity(intent)
                 finish()
             } catch (e: Exception) {
-                // Fallback demo pass-through
-                val intent = Intent(this@OtpActivity, ResetPasswordActivity::class.java).apply {
-                    putExtra("mobile", mobileNumber)
-                    putExtra("otp", otp)
-                }
-                startActivity(intent)
-                finish()
+                // [2026-12-01] Removed the "demo pass-through" that opened Reset Password without checking the code.
+                Toast.makeText(this@OtpActivity, "No internet connection or server not reachable. Please try again.", Toast.LENGTH_LONG).show()
             }
         }
     }

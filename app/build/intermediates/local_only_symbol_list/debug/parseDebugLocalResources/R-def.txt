@@ -1,5 +1,9 @@
 R_DEF: Internal format may change without notice
 local
+anim sx_close_enter
+anim sx_close_exit
+anim sx_open_enter
+anim sx_open_exit
 color absent_red
 color black
 color cardBackground
@@ -400,7 +404,6 @@ id nav_circulars
 id nav_home
 id nav_homework
 id nav_profile
-id nav_school_attendance
 id nav_school_dashboard
 id nav_school_messages
 id nav_school_profile
@@ -901,6 +904,7 @@ string voice_sheet_title
 style App.BottomNav.Indicator.Transparent
 style App.BottomNav.Text.Active
 style App.BottomNav.Text.Inactive
+style SXActivityAnimation
 style Theme.SchoolXMessenger
 style Theme.SchoolXMessenger.LightHeader
 style Widget.App.BottomNavigationView

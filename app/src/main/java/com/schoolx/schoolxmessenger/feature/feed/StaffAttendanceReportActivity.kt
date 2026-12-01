@@ -252,7 +252,7 @@ private fun SummaryCard(r: StaffDayReport, model: StaffAttendanceReportModel) {
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text("$n", style = SX.headline.copy(fontSize = 19.sp, fontWeight = FontWeight.Bold, color = if (on) Color.White else s.fg))
-                    Text(s.title, style = SX.caption.copy(fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = if (on) Color.White else SX.ink), maxLines = 1)
+                    Text(s.title, style = SX.caption.copy(fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = if (on) Color.White else SX.ink), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis /* [2026-12-01] no half-cut letters on small phones / big fonts */)
                 }
             }
         }
@@ -321,7 +321,7 @@ fun StaffMonthScreen(staff: StaffDayStaff, onClose: () -> Unit) {
                     Box(Modifier.size(36.dp).clip(CircleShape).background(Color.White).clickable { shift(-1) }, contentAlignment = Alignment.Center) {
                         Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Previous month", tint = SX.indigo)
                     }
-                    Text(data?.monthLabel ?: month, style = SX.headline, modifier = Modifier.weight(1f).padding(horizontal = 8.dp), maxLines = 1)
+                    Text(data?.monthLabel ?: month, style = SX.headline, modifier = Modifier.weight(1f).padding(horizontal = 8.dp), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis /* [2026-12-01] no half-cut letters on small phones / big fonts */)
                     val canNext = month < thisMonth
                     Box(
                         Modifier.size(36.dp).clip(CircleShape).background(Color.White).clickable(enabled = canNext) { shift(1) },
@@ -348,7 +348,7 @@ fun StaffMonthScreen(staff: StaffDayStaff, onClose: () -> Unit) {
                                         horizontalAlignment = Alignment.CenterHorizontally
                                     ) {
                                         Text("$n", style = SX.headline.copy(fontSize = 17.sp, fontWeight = FontWeight.Bold, color = s.fg))
-                                        Text(s.title, style = SX.caption.copy(fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, color = SX.ink), maxLines = 1)
+                                        Text(s.title, style = SX.caption.copy(fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, color = SX.ink), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis /* [2026-12-01] no half-cut letters on small phones / big fonts */)
                                     }
                                 }
                             }

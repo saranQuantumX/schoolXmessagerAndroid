@@ -417,7 +417,7 @@ private fun SmallButton(text: String, fg: Color = SX.ink, bg: Color = Color.Whit
             .then(if (border != null) Modifier.border(1.dp, border, RoundedCornerShape(10.dp)) else Modifier)
             .clickable(onClick = onClick).padding(horizontal = 12.dp),
         contentAlignment = Alignment.Center,
-    ) { Text(text, style = SX.captionBold.copy(color = fg), maxLines = 1) }
+    ) { Text(text, style = SX.captionBold.copy(color = fg), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis /* [2026-12-01] no half-cut letters on small phones / big fonts */) }
 }
 
 // MARK: - Parent / student
