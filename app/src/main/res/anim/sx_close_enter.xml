@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [2026-12-01] iOS-style push: the new screen slides in from the right, the old one moves a little left -->
+<translate xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="320"
+    android:fromXDelta="-30%"
+    android:toXDelta="0%"
+    android:interpolator="@android:anim/decelerate_interpolator" />
