@@ -99,7 +99,8 @@ data class SAHomeworkList(val counts: Counts = Counts(), val rows: List<Row> = e
 }
 data class SAExams(val exams: List<Exam> = emptyList()) {
     data class Paper(val id: String = "", val date: String = "", val day: String = "", val subject: String = "", val startTime: String = "",
-                     val endTime: String = "", val maxMarks: Double = 0.0, val passMarks: Double = 0.0, val isToday: Boolean = false, val isOver: Boolean = false)
+                     val endTime: String = "", val maxMarks: Double = 0.0, val passMarks: Double = 0.0, val isToday: Boolean = false, val isOver: Boolean = false,
+                     val session: String = "")   // [2026-12-04] FN / AN
     data class Exam(val id: String = "", val name: String = "", val startDate: String = "", val endDate: String = "", val status: String = "",
                     val daysToGo: Int? = null, val papers: List<Paper> = emptyList())
 }
@@ -122,7 +123,8 @@ data class SAStaffExam(val id: String = "", val name: String = "", val startDate
                        val maxMarks: Double? = null, val status: String = "", val statusLabel: String = "", val enteredPct: Int = 0, val papers: Int = 0)
 data class SAStaffExamDetail(val id: String = "", val name: String = "", val papersList: List<Paper> = emptyList()) {
     data class Paper(val scheduleId: String = "", @SerializedName("class") val className: String = "", val subject: String = "", val date: String = "",
-                     val startTime: String = "", val maxMarks: Double = 0.0, val entered: Int = 0, val students: Int = 0)
+                     val startTime: String = "", val maxMarks: Double = 0.0, val entered: Int = 0, val students: Int = 0,
+                     val endTime: String = "", val session: String = "")   // [2026-12-04]
 }
 data class SAClass(val id: String = "", val name: String = "")
 
@@ -355,21 +357,32 @@ private fun ExamCard(e: SAExams.Exam) {
             }
             SXTag(label, fg = fg, bg = bg)
         }
-        e.papers.forEach { p ->
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+        // [2026-12-04] date by date: each day's FN (forenoon) and AN (afternoon) papers with start – end time
+        e.papers.groupBy { it.date }.forEach { (date, ps) ->
+            val today = ps.any { it.isToday }
+            Row(verticalAlignment = Alignment.Top, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                 Column(
-                    Modifier.size(46.dp).clip(RoundedCornerShape(12.dp)).background(if (p.isToday) SX.indigo else SX.canvas),
+                    Modifier.size(50.dp).clip(RoundedCornerShape(12.dp)).background(if (today) SX.indigo else SX.canvas),
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
                 ) {
-                    Text(SAFmt.fmt(p.date, "d"), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = if (p.isToday) Color.White else SX.ink)
-                    Text(SAFmt.fmt(p.date, "MMM").uppercase(), fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = if (p.isToday) Color.White else SX.muted)
+                    Text(SAFmt.fmt(date, "d"), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = if (today) Color.White else SX.ink)
+                    Text(SAFmt.fmt(date, "MMM").uppercase(), fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = if (today) Color.White else SX.muted)
                 }
                 Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(p.subject, style = SX.headline.copy(fontSize = 15.sp, color = if (p.isOver) SX.muted else SX.ink))
-                    Text("${p.day} · ${p.startTime} – ${p.endTime}", style = SX.caption)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(SAFmt.fmt(date, "EEEE") + if (today) " · Today" else "", style = SX.captionBold.copy(color = if (today) SX.indigo else SX.muted))
+                    ps.sortedBy { it.startTime }.forEach { p ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            ExamSessionTag(p.session, p.startTime)
+                            Spacer(Modifier.width(10.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(p.subject, style = SX.headline.copy(fontSize = 15.sp, color = if (p.isOver) SX.muted else SX.ink))
+                                Text("${ptmTime(p.startTime)} – ${ptmTime(p.endTime)}", style = SX.caption)
+                            }
+                            Text("Out of ${SAFmt.num(p.maxMarks)}", style = SX.caption)
+                        }
+                    }
                 }
-                Text("Out of ${SAFmt.num(p.maxMarks)}", style = SX.caption)
             }
         }
     }
@@ -506,13 +519,16 @@ private fun StaffExamDialog(e: SAStaffExam, onClose: () -> Unit) {
             val det = d
             when {
                 det != null -> LazyColumn(Modifier.heightIn(max = 420.dp)) {
-                    det.papersList.groupBy { it.className }.toSortedMap().forEach { (cls, papers) ->
-                        item { Text("Class $cls", style = SX.captionBold.copy(color = SX.muted), modifier = Modifier.padding(top = 10.dp, bottom = 4.dp)) }
-                        items(papers, key = { it.scheduleId }) { p ->
-                            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                    // [2026-12-04] date by date, FN before AN, with each paper's class and start – end time
+                    det.papersList.groupBy { it.date }.toSortedMap().forEach { (date, papers) ->
+                        item { Text(SAFmt.fmt(date, "EEEE, d MMM"), style = SX.captionBold.copy(color = SX.indigo), modifier = Modifier.padding(top = 12.dp, bottom = 4.dp)) }
+                        items(papers.sortedWith(compareBy({ it.startTime }, { it.className })), key = { it.scheduleId }) { p ->
+                            Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                                ExamSessionTag(p.session, p.startTime)
+                                Spacer(Modifier.width(10.dp))
                                 Column(Modifier.weight(1f)) {
-                                    Text(p.subject, style = SX.headline.copy(fontSize = 15.sp))
-                                    Text("${SAFmt.fmt(p.date, "EEE, d MMM")} · ${p.startTime} · out of ${SAFmt.num(p.maxMarks)}", style = SX.caption)
+                                    Text("${p.className} · ${p.subject}", style = SX.headline.copy(fontSize = 15.sp))
+                                    Text("${ptmTime(p.startTime)}" + (if (p.endTime.isNotEmpty()) " – ${ptmTime(p.endTime)}" else "") + " · out of ${SAFmt.num(p.maxMarks)}", style = SX.caption)
                                 }
                                 Text("${p.entered}/${p.students}", style = SX.caption)
                             }
@@ -543,6 +559,14 @@ private fun ScheduleExamDialog(onClose: () -> Unit, onDone: () -> Unit) {
     var notify by remember { mutableStateOf(true) }
     var saving by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    // [2026-12-04] papers in FN, AN or both (2 a day), and each session's start and end time
+    var session by remember { mutableStateOf("FN") }
+    var fnFrom by remember { mutableStateOf("10:00") }; var fnTo by remember { mutableStateOf("12:30") }
+    var anFrom by remember { mutableStateOf("14:00") }; var anTo by remember { mutableStateOf("16:30") }
+    fun pickTime(cur: String, set: (String) -> Unit) {
+        val (h, m) = cur.split(":").map { it.toIntOrNull() ?: 0 }
+        android.app.TimePickerDialog(ctx, { _, hh, mm -> set(String.format(Locale.US, "%02d:%02d", hh, mm)) }, h, m, false).show()
+    }
     LaunchedEffect(Unit) { classes = runCatching { FeedApi.erpClasses(FeedSession.schoolId) }.getOrDefault(emptyList()) }
     fun pickDate(cur: String, set: (String) -> Unit) {
         val d = SAFmt.date(cur) ?: cal.time
@@ -575,6 +599,26 @@ private fun ScheduleExamDialog(onClose: () -> Unit, onDone: () -> Unit) {
                         OutlinedTextField(passMarks, { passMarks = it.filter(Char::isDigit) }, label = { Text("Pass") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f))
                     }
                 }
+                item { Text("Papers in", style = SX.caption) }
+                item {
+                    Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        listOf("FN" to "FN only", "AN" to "AN only", "both" to "FN + AN (2 a day)").forEach { (k, l) -> SXChip(l, session == k) { session = k } }
+                    }
+                }
+                item {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("FN", style = SX.captionBold, modifier = Modifier.width(26.dp))
+                        SXSecondaryButton(ptmTime(fnFrom), Modifier.weight(1f)) { pickTime(fnFrom) { fnFrom = it } }
+                        SXSecondaryButton(ptmTime(fnTo), Modifier.weight(1f)) { pickTime(fnTo) { fnTo = it } }
+                    }
+                }
+                item {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("AN", style = SX.captionBold, modifier = Modifier.width(26.dp))
+                        SXSecondaryButton(ptmTime(anFrom), Modifier.weight(1f)) { pickTime(anFrom) { anFrom = it } }
+                        SXSecondaryButton(ptmTime(anTo), Modifier.weight(1f)) { pickTime(anTo) { anTo = it } }
+                    }
+                }
                 item { Row(verticalAlignment = Alignment.CenterVertically) { Text("Tell parents the timetable", style = SX.body, modifier = Modifier.weight(1f)); Switch(notify, { notify = it }) } }
                 error?.let { item { Text(it, style = SX.caption.copy(color = SX.red)) } }
             }
@@ -584,7 +628,8 @@ private fun ScheduleExamDialog(onClose: () -> Unit, onDone: () -> Unit) {
                 saving = true; error = null
                 scope.launch {
                     try {
-                        FeedApi.scheduleExam(FeedSession.schoolId, name.trim(), classes.map { it.name }.filter { it in picked }, from, to, maxMarks.toIntOrNull() ?: 100, passMarks.toIntOrNull() ?: 35, notify)
+                        FeedApi.scheduleExam(FeedSession.schoolId, name.trim(), classes.map { it.name }.filter { it in picked }, from, to, maxMarks.toIntOrNull() ?: 100, passMarks.toIntOrNull() ?: 35, notify,
+                            session, fnFrom, fnTo, anFrom, anTo)
                         android.widget.Toast.makeText(ctx, "Exam scheduled", android.widget.Toast.LENGTH_SHORT).show()
                         onDone()
                     } catch (e: Exception) { error = e.message }
@@ -594,6 +639,13 @@ private fun ScheduleExamDialog(onClose: () -> Unit, onDone: () -> Unit) {
         },
         dismissButton = { TextButton(enabled = !saving, onClick = onClose) { Text("Cancel") } }
     )
+}
+
+/** [2026-12-04] FN (forenoon, blue) or AN (afternoon, amber); from the start time when the server did not say */
+@Composable
+private fun ExamSessionTag(session: String, start: String) {
+    val fn = session.ifEmpty { if (start < "12:00") "FN" else "AN" } == "FN"
+    SXTag(if (fn) "FN" else "AN", fg = if (fn) SX.indigo else SX.amber, bg = if (fn) SX.tint else SX.amberBg)
 }
 
 // MARK: - School calendar (parent and staff)
@@ -748,6 +800,12 @@ fun StudentAppContent(screen: String, parent: Boolean, onBack: () -> Unit) {
                     "leave_apply" -> ParentLeaveScreen(startOnHistory = false, onBack = onBack)
                     "leave_history" -> ParentLeaveScreen(startOnHistory = true, onBack = onBack)
                     "leave_staff" -> StaffStudentLeaveScreen(onBack)
+                    "fees" -> ParentFeesScreen(onBack)   // [2026-12-03]
+                    "fee_report" -> FeeReportScreen(onBack)   // [2026-12-03] principal
+                    "student360" -> Student360Screen(onBack)   // [2026-12-03] class teacher / principal
+                    "certificates" -> ParentCertificatesScreen(onBack)   // [2026-12-03] parent: request + fee status
+                    "meetings" -> if (parent) ParentMeetingsScreen(onBack) else StaffMeetingsScreen(onBack)   // [2026-12-03] parent-teacher meetings
+                    "chat" -> ChatGroupsScreen(onBack, parent)   // [2026-12-06] class group chat (ChatScreens.kt)
                     else -> SchoolCalendarScreen(parent, onBack)
                 }
             }

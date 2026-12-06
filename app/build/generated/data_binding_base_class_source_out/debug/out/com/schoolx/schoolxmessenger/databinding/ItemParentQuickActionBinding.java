@@ -5,6 +5,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -18,7 +19,7 @@ import java.lang.String;
 
 public final class ItemParentQuickActionBinding implements ViewBinding {
   @NonNull
-  private final CardView rootView;
+  private final LinearLayout rootView;
 
   @NonNull
   public final CardView iconCard;
@@ -35,7 +36,7 @@ public final class ItemParentQuickActionBinding implements ViewBinding {
   @NonNull
   public final TextView tvTitle;
 
-  private ItemParentQuickActionBinding(@NonNull CardView rootView, @NonNull CardView iconCard,
+  private ItemParentQuickActionBinding(@NonNull LinearLayout rootView, @NonNull CardView iconCard,
       @NonNull ImageView ivIcon, @NonNull TextView tvBadge, @NonNull TextView tvSubtitle,
       @NonNull TextView tvTitle) {
     this.rootView = rootView;
@@ -48,7 +49,7 @@ public final class ItemParentQuickActionBinding implements ViewBinding {
 
   @Override
   @NonNull
-  public CardView getRoot() {
+  public LinearLayout getRoot() {
     return rootView;
   }
 
@@ -103,7 +104,7 @@ public final class ItemParentQuickActionBinding implements ViewBinding {
         break missingId;
       }
 
-      return new ItemParentQuickActionBinding((CardView) rootView, iconCard, ivIcon, tvBadge,
+      return new ItemParentQuickActionBinding((LinearLayout) rootView, iconCard, ivIcon, tvBadge,
           tvSubtitle, tvTitle);
     }
     String missingId = rootView.getResources().getResourceName(id);

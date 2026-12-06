@@ -160,6 +160,7 @@ drawable ic_eye_off
 drawable ic_graduation_cap
 drawable ic_grid
 drawable ic_home
+drawable ic_insights
 drawable ic_launcher_background
 drawable ic_launcher_foreground
 drawable ic_location
@@ -178,6 +179,7 @@ drawable ic_qa_default
 drawable ic_radio_checked
 drawable ic_radio_unchecked
 drawable ic_refresh
+drawable ic_rupee
 drawable ic_school
 drawable ic_search
 drawable ic_send

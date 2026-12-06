@@ -38,6 +38,7 @@ class ParentDashboardFragment : Fragment() {
 
         StatusBarUtils.initStatusBar(requireActivity(), binding.dashboardTopBar, lightStatusBar = false)
 
+        styleHeroCard()
         setupChildInfo()
         setupQuickActions()
         setupListeners()
@@ -50,6 +51,21 @@ class ParentDashboardFragment : Fragment() {
         super.onResume()
         val id = SessionManager.selectedChild?.studentId
         if (shownChildId != null && id != shownChildId) { setupChildInfo(); viewModel.loadDashboardData() }
+    }
+
+    // [2026-12-05] Student card in the same colours as iOS (AppTheme.secondaryGradientStart -> End: #2563EB -> #7C3AED
+    // moved to the school's colours), not the old fixed purple-to-pink. The three boxes are a darker shade (black 18%).
+    private fun styleHeroCard() {
+        // explicit Int lambda: BrandTheme.shift has Int and ColorStateList versions, so ::shift was ambiguous
+        val shift: (Int) -> Int = { com.schoolx.schoolxmessenger.core.theme.BrandTheme.shift(it) }
+        val bg = android.graphics.drawable.GradientDrawable(
+            android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+            intArrayOf(shift(android.graphics.Color.parseColor("#2563EB")), shift(android.graphics.Color.parseColor("#7C3AED")))
+        ).apply { cornerRadius = 20f * resources.displayMetrics.density }
+        binding.childHeroCard.radius = 20f * resources.displayMetrics.density
+        binding.childHeroCard.getChildAt(0)?.background = bg
+        val box = android.content.res.ColorStateList.valueOf(0x2E000000)
+        listOf(binding.boxAttendance, binding.boxTodayStatus, binding.boxHomework).forEach { it.backgroundTintList = box }
     }
 
     private fun setupChildInfo() {
@@ -108,15 +124,35 @@ class ParentDashboardFragment : Fragment() {
             ParentQuickActionItem("Time Table", "Daily Period Schedule", R.drawable.ic_calendar, "Today", ParentQuickActionType.TIME_TABLE),
             ParentQuickActionItem("Exam Time Table", "Exam dates & subjects", R.drawable.ic_doc, "Dates", ParentQuickActionType.EXAM_TIME_TABLE),
             ParentQuickActionItem("Exam Marks", "Subject scores & report card", R.drawable.ic_graduation_cap, "Results", ParentQuickActionType.EXAM_MARKS),
-            ParentQuickActionItem("Leave Request", "Apply · see status", R.drawable.ic_calendar, "Apply", ParentQuickActionType.LEAVE_REQUEST) // [2026-11-28]
+            ParentQuickActionItem("Leave Request", "Apply · see status", R.drawable.ic_calendar, "Apply", ParentQuickActionType.LEAVE_REQUEST), // [2026-11-28]
+            // [2026-12-03] Certificates back: requests now reach the school, with the child's fee status on top
+            ParentQuickActionItem("Certificates", "TC, bonafide & more", R.drawable.ic_doc, null, ParentQuickActionType.CERTIFICATE_REQUEST),
+            // [2026-12-03] parent-teacher meetings: book a time with each teacher
+            ParentQuickActionItem("Meetings", "Book a time with teachers", R.drawable.ic_people, "Book", ParentQuickActionType.MEETINGS),
+            // [2026-12-06] the class group: talk with the teachers and the class
+            ParentQuickActionItem("Class Group", "Talk with the class", R.drawable.ic_message, null, ParentQuickActionType.CHAT)
             // [2026-11-29] one menu only: the History tab inside Leave Request shows every request and its status
             // [2026-12-01] "Certificate Request" and "Question Paper" hidden: both screens had only hard-coded sample
             // data and no server (certificate requests were never sent to the school). Add them back once the backend exists.
         )
 
-        val spanCount = if (resources.configuration.screenWidthDp >= 600) 4 else 2
+        // [2026-12-05] 4 tiles a row like the staff Modules tab (was 2 big cards a row)
+        val w = resources.configuration.screenWidthDp
+        val spanCount = when { w < 360 -> 3; w < 600 -> 4; w < 840 -> 6; else -> 8 }
         binding.rvQuickActions.layoutManager = GridLayoutManager(requireContext(), spanCount)
-        binding.rvQuickActions.adapter = ParentQuickActionAdapter(actions) { action ->
+        // [2026-12-03] Fees shows only when the child's school uses the fee module (asked once per open)
+        val onAction: (ParentQuickActionItem) -> Unit = { action -> handleQuickAction(action) }
+        binding.rvQuickActions.adapter = ParentQuickActionAdapter(actions, onAction)
+        viewLifecycleOwner.lifecycleScope.launch {
+            val on = runCatching {
+                com.schoolx.schoolxmessenger.feature.feed.FeedApi.childFees(com.schoolx.schoolxmessenger.feature.feed.FeedSession.schoolId, com.schoolx.schoolxmessenger.feature.feed.FeedSession.studentId)?.enabled == true
+            }.getOrDefault(false)
+            if (on && _binding != null) binding.rvQuickActions.adapter = ParentQuickActionAdapter(actions + ParentQuickActionItem("Fees", "Terms, dues & receipts", R.drawable.ic_rupee, null, ParentQuickActionType.FEES), onAction)
+        }
+    }
+
+    private fun handleQuickAction(action: ParentQuickActionItem) {
+        run {
             when (action.type) {
                 // [2026-11-21] Each menu shows only its own kind of post (attachments open in-app, voice plays),
                 // e.g. Notice Board shows only notices. Same posts as the "From school" tab.
@@ -142,11 +178,15 @@ class ParentDashboardFragment : Fragment() {
                     startActivity(Intent(requireContext(), StudentExamMarksActivity::class.java))
                 }
                 ParentQuickActionType.CERTIFICATE_REQUEST -> {
-                    startActivity(Intent(requireContext(), StudentCertificateRequestActivity::class.java))
+                    // [2026-12-03] new screen (feature/feed/CertificateScreens.kt); the old one never sent anything
+                    startActivity(com.schoolx.schoolxmessenger.feature.feed.StudentAppActivity.intent(requireContext(), "certificates"))
                 }
                 ParentQuickActionType.QUESTION_PAPER -> {
                     startActivity(Intent(requireContext(), AiQuestionPaperActivity::class.java))
                 }
+                ParentQuickActionType.CHAT -> startActivity(com.schoolx.schoolxmessenger.feature.feed.StudentAppActivity.intent(requireContext(), "chat"))   // [2026-12-06]
+                ParentQuickActionType.MEETINGS -> startActivity(com.schoolx.schoolxmessenger.feature.feed.StudentAppActivity.intent(requireContext(), "meetings"))   // [2026-12-03]
+                ParentQuickActionType.FEES -> startActivity(com.schoolx.schoolxmessenger.feature.feed.StudentAppActivity.intent(requireContext(), "fees"))   // [2026-12-03]
             }
         }
     }

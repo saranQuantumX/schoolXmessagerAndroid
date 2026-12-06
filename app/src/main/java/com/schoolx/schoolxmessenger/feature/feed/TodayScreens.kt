@@ -321,10 +321,12 @@ private fun PrincipalTodayContent(d: PrincipalToday, loading: Boolean, refresh: 
         }
         Column(Modifier.offset(y = (-40).dp).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(22.dp)) {
             EmergencyCards(d.emergencies, role = "staff")
+            TrialBanner(TrialPlace.HOME)   // [2026-12-03] "You are using the 7-day trial" + calls left
             // [2026-11-22] Emergency / needs-attention staff leave: first thing on the principal's Today
             if (d.urgentStaffLeaves.isNotEmpty()) UrgentStaffLeaveCard(d.urgentStaffLeaves) { onNavigate(TodayDestination.StaffLeaveApprovals) }
             // [2026-11-25] Timetable: who is in class now, who is late, classes that need a teacher
             PrincipalLiveCard()
+            FeeTodayCard()   // [2026-12-03] fees collected / pending / today (only when the school uses the fee module)
             // Today at school
             Column(Modifier.fillMaxWidth().sxCard(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -534,6 +536,7 @@ private fun TeacherTodayContent(d: TeacherToday, loading: Boolean, refresh: () -
         }
         Column(Modifier.offset(y = (-40).dp).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(22.dp)) {
             EmergencyCards(d.emergencies, role = "staff")
+            TrialBanner(TrialPlace.HOME)   // [2026-12-03] "You are using the 7-day trial" + calls left
             // [2026-11-25] Class to go to now + "I'm in class" + swap requests (replaces the old now / next text)
             TeacherTimetableCard()
             Column(Modifier.fillMaxWidth().sxCard(), verticalArrangement = Arrangement.spacedBy(10.dp)) {

@@ -1,3 +1,0 @@
-com.schoolx.schoolxmessenger.test
-style WhiteBackgroundDialogTheme
-style WhiteBackgroundTheme

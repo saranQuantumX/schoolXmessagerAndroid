@@ -524,6 +524,12 @@ class SchoolDashboardFragment : Fragment() {
             // [2026-11-25] Timetable: classes right now, cover for leave, full school timetable
             actions.add(SchoolQuickAction("mnu024", "Timetable", "timetable", R.drawable.ic_calendar, "#4F46E5"))
             actions.add(SchoolQuickAction("mnu017", "School Strength", "school_strength", R.drawable.ic_people, "#0284C7"))
+            // [2026-12-03] Student 360: every class, every child (attendance, exams, fees, behaviour)
+            actions.add(SchoolQuickAction("mnu025", "Student 360", "student360", R.drawable.ic_insights, "#6D28D9"))
+            // [2026-12-03] parent-teacher meetings: every meeting and who booked
+            actions.add(SchoolQuickAction("mnu026", "Parent Meetings", "parent_meetings", R.drawable.ic_people, "#0E7490"))
+            // [2026-12-06] class group chat: teachers and students of a class
+            actions.add(SchoolQuickAction("mnu027", "Class Groups", "class_groups", R.drawable.ic_message, "#7C3AED"))
             actions.add(SchoolQuickAction("mnu002", "Homework", "homework", R.drawable.ic_doc, "#4F46E5"))
 
             // Plus (if Principal is also a class teacher / administrative reporting):
@@ -546,6 +552,12 @@ class SchoolDashboardFragment : Fragment() {
             actions.add(SchoolQuickAction("mnu024", "Timetable", "timetable", R.drawable.ic_calendar, "#4F46E5"))
             actions.add(SchoolQuickAction("mnu002", "Homework", "homework", R.drawable.ic_doc, "#4F46E5"))
             actions.add(SchoolQuickAction("mnu008", "Student Attendance Marking", "student_attendance_marking", R.drawable.ic_check_circle, "#059669"))
+            // [2026-12-03] Student 360: the class I am class teacher of (the screen says so if I am not one)
+            actions.add(SchoolQuickAction("mnu025", "Student 360", "student360", R.drawable.ic_insights, "#6D28D9"))
+            // [2026-12-03] parent-teacher meetings: who booked my time
+            actions.add(SchoolQuickAction("mnu026", "Parent Meetings", "parent_meetings", R.drawable.ic_people, "#0E7490"))
+            // [2026-12-06] class group chat: teachers and students of a class
+            actions.add(SchoolQuickAction("mnu027", "Class Groups", "class_groups", R.drawable.ic_message, "#7C3AED"))
             actions.add(SchoolQuickAction("mnu019", "Add Exam", "add_exam", R.drawable.ic_school, "#9333EA"))
             actions.add(SchoolQuickAction("mnu022", "Add Exam Marks", "add_exam_marks", R.drawable.ic_doc, "#0284C7"))
             actions.add(SchoolQuickAction("mnu023", "Staff Leave Request", "staff_leave_request", R.drawable.ic_person, "#D97706"))
@@ -568,6 +580,10 @@ class SchoolDashboardFragment : Fragment() {
                 if (isPrincipal) com.schoolx.schoolxmessenger.feature.feed.TimetableActivity.principal(requireContext())
                 else com.schoolx.schoolxmessenger.feature.feed.TimetableActivity.teacher(requireContext())
             )
+            // [2026-12-03] Student 360 (feature/feed/Student360Screens.kt)
+            "class_groups", "chat" -> startActivity(com.schoolx.schoolxmessenger.feature.feed.StudentAppActivity.intent(requireContext(), "chat"))   // [2026-12-06]
+            "parent_meetings", "ptm" -> startActivity(com.schoolx.schoolxmessenger.feature.feed.StudentAppActivity.intent(requireContext(), "meetings"))   // [2026-12-03]
+            "student360", "student_360" -> startActivity(com.schoolx.schoolxmessenger.feature.feed.StudentAppActivity.intent(requireContext(), "student360"))
             "staff_attendance_report" -> startActivity(com.schoolx.schoolxmessenger.feature.feed.StaffAttendanceReportActivity.intent(requireContext()))
             "biometric_attendance", "biometric" -> {
                 val target = if (isPrincipal) PrincipalStaffAttendanceActivity::class.java else StaffBiometricAttendanceActivity::class.java

@@ -9,7 +9,7 @@ package com.schoolx.schoolxmessenger.feature.auth
 //  - update_available true -> "Update available" dialog with Update / Later (asked once per new version)
 //  - no network / server error -> the app just continues (never locks people out because the check failed)
 //
-// version_code = ApiConstants.APP_VERSION_CODE (set by hand). Raise it for every Play Store release.
+// version_code = versionCode from app/build.gradle (BuildConfig.VERSION_CODE). Raise it for every Play Store release.
 
 import android.app.Activity
 import android.content.Context
@@ -46,7 +46,7 @@ object AppVersionCheck {
             val url = URL((if (base.endsWith("/")) base else "$base/") + "setup/version-check")
             val body = JSONObject()
                 .put("device_type", "Android")
-                .put("version_code", ApiConstants.APP_VERSION_CODE)   // set by hand in ApiConstants.kt
+                .put("version_code", com.schoolx.schoolxmessenger.BuildConfig.VERSION_CODE)   // [2026-12-05] the real build number (versionCode in build.gradle), no hand-set copy to forget
                 .put("country_id", SessionManager.selectedCountry?.id ?: 1)
                 .put("mobile_number", SessionManager.savedMobileNumber ?: "")
             val c = url.openConnection() as HttpURLConnection
@@ -73,12 +73,19 @@ object AppVersionCheck {
         } catch (_: Exception) { null }
     }
 
-    /** Play Store app first, then the web link */
-    fun openStore(activity: Activity, r: Result) {
-        val id = r.marketId.ifBlank { activity.packageName }
-        val tries = listOf("market://details?id=$id", r.storeLink.ifBlank { "https://play.google.com/store/apps/details?id=$id" })
-        for (u in tries) {
-            try { activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return } catch (_: Exception) { }
+    /** Play Store app first, then the Play Store web page.
+     *  [2026-12-05] Always this app's own page (packageName), so a wrong link typed on the website can't send people
+     *  to another app. The Play Store app is asked for by name (com.android.vending) so the link never opens in some
+     *  other store; if the Play Store app is missing, the web page opens in the browser. */
+    fun openStore(activity: Activity, @Suppress("UNUSED_PARAMETER") r: Result) {
+        val id = activity.packageName
+        val market = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$id"))
+            .setPackage("com.android.vending")
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val web = Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$id"))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        for (i in listOf(market, web)) {
+            try { activity.startActivity(i); return } catch (_: Exception) { }
         }
     }
 

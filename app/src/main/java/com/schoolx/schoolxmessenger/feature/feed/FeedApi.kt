@@ -281,8 +281,13 @@ object FeedApi {
     }
 
     private suspend fun execute(request: Request): List<com.google.gson.JsonElement> = withContext(Dispatchers.IO) {
-        if (!NetworkMonitor.isConnected) throw FeedApiException("No internet connection. Please check your network.")
-        client.newCall(request).execute().use { res ->
+        // [2026-12-03] ask Android again before giving up (the remembered state could be stale)
+        if (!NetworkMonitor.isConnected && !NetworkMonitor.checkNow()) throw FeedApiException("No internet connection. Please check your network.")
+        val call = try { client.newCall(request).execute() } catch (e: java.io.IOException) {
+            // a real network failure: say it plainly (the raw text was technical)
+            throw FeedApiException(if (NetworkMonitor.checkNow()) "Could not reach the SchoolX server. Please try again." else "No internet connection. Please check your network.")
+        }
+        call.use { res ->
             val text = res.body?.string().orEmpty()
             val json = try { JsonParser.parseString(text).asJsonObject } catch (_: Exception) { JsonObject() }
             val ok = json.get("status")?.takeIf { it.isJsonPrimitive }?.asBoolean == true
@@ -355,9 +360,11 @@ object FeedApi {
     suspend fun staffExam(schoolId: String, id: String): SAStaffExamDetail =
         get<SAStaffExamDetail>("erp/exams/$id", mapOf("school_id" to schoolId)).firstOrNull() ?: throw FeedApiException("Exam not found")
     suspend fun erpClasses(schoolId: String): List<SAClass> = get("erp/setup/classes", mapOf("school_id" to schoolId))
-    suspend fun scheduleExam(schoolId: String, name: String, classes: List<String>, from: String, to: String, max: Int, pass: Int, notify: Boolean) {
+    // [2026-12-04] session: FN, AN or both (2 papers a day), with each session's start and end time
+    suspend fun scheduleExam(schoolId: String, name: String, classes: List<String>, from: String, to: String, max: Int, pass: Int, notify: Boolean,
+                             session: String = "FN", fnFrom: String = "10:00", fnTo: String = "12:30", anFrom: String = "14:00", anTo: String = "16:30") {
         post<JsonObject>("erp/exams", mapOf("school_id" to schoolId, "name" to name, "classes" to classes, "start_date" to from, "end_date" to to,
-            "max_marks" to max, "pass_marks" to pass, "notify" to notify))
+            "max_marks" to max, "pass_marks" to pass, "notify" to notify, "session" to session, "fn_from" to fnFrom, "fn_to" to fnTo, "an_from" to anFrom, "an_to" to anTo))
     }
 
     suspend fun options(schoolId: String): AudienceOptions =
@@ -372,6 +379,71 @@ object FeedApi {
         post<AudiencePreview>("feed/audience/preview", mapOf("school_id" to schoolId, "audience" to audience)).firstOrNull()
 
     suspend fun templates(type: String): List<FeedTemplate> = get("feed/templates", mapOf("type" to type))
+    // [2026-12-03] 7-day trial pack: days and calls left (TrialBanner.kt)
+    suspend fun trial(schoolId: String): TrialStatus? = get<TrialStatus>("feed/trial", mapOf("school_id" to schoolId)).firstOrNull()
+    // [2026-12-03] the child's fees, terms and receipts (parent app); enabled=false when the school has no fee module
+    suspend fun childFees(schoolId: String, studentId: String?): ChildFees? = get<ChildFees>("erp/fees/child", mapOf("school_id" to schoolId, "student_id" to studentId)).firstOrNull()
+    // [2026-12-03] principal: fees on Today, the Fee collection report and reminders (app message + call)
+    suspend fun feeSummary(schoolId: String): FeeSummary? = get<FeeSummary>("erp/fees/summary", mapOf("school_id" to schoolId)).firstOrNull()
+    suspend fun feeReport(schoolId: String, yearId: String?, from: String?, to: String?): FeeReport? =
+        get<FeeReport>("erp/fees/report", mapOf("school_id" to schoolId, "year_id" to yearId, "from" to from, "to" to to)).firstOrNull()
+    // [2026-12-03] parent-teacher meetings (PtmScreens.kt): parent books a slot; staff see who booked
+    suspend fun ptmChild(studentId: String?): PtmChild =
+        get<PtmChild>("erp/ptm/child", mapOf("school_id" to FeedSession.schoolId, "student_id" to studentId)).firstOrNull() ?: PtmChild()
+    suspend fun ptmBook(studentId: String?, slotId: String): String {
+        val j = post<JsonObject>("erp/ptm/book", mapOf("school_id" to FeedSession.schoolId, "student_id" to studentId, "slot_id" to slotId)).firstOrNull()
+        return "Booked: ${j?.get("teacher")?.takeIf { it.isJsonPrimitive }?.asString ?: "teacher"} at ${ptmTime(j?.get("from")?.takeIf { it.isJsonPrimitive }?.asString ?: "")}"
+    }
+    suspend fun ptmUnbook(studentId: String?, slotId: String) {
+        post<JsonObject>("erp/ptm/unbook", mapOf("school_id" to FeedSession.schoolId, "student_id" to studentId, "slot_id" to slotId))
+    }
+    suspend fun ptmMine(): PtmMine = get<PtmMine>("erp/ptm/mine", mapOf("school_id" to FeedSession.schoolId)).firstOrNull() ?: PtmMine()
+    suspend fun ptmDetail(id: String): PtmDetail? = get<PtmDetail>("erp/ptm/$id", mapOf("school_id" to FeedSession.schoolId)).firstOrNull()
+    suspend fun ptmCloseSlot(slotId: String, reason: String) {
+        post<JsonObject>("erp/ptm/slots/$slotId/close", mapOf("school_id" to FeedSession.schoolId, "reason" to reason))
+    }
+    // [2026-12-06] class group chat (ChatScreens.kt): groups, messages, post, delete, block / unblock, settings
+    suspend fun chatGroups(): ChatGroups = get<ChatGroups>("erp/chat/threads", mapOf("school_id" to FeedSession.schoolId)).firstOrNull() ?: ChatGroups()
+    suspend fun chatMessages(id: String): ChatThreadData = get<ChatThreadData>("erp/chat/threads/$id/messages", mapOf("school_id" to FeedSession.schoolId)).firstOrNull() ?: throw FeedApiException("Group not found")
+    suspend fun chatSend(id: String, text: String) { post<JsonObject>("erp/chat/threads/$id/messages", mapOf("school_id" to FeedSession.schoolId, "text" to text)) }
+    suspend fun chatDelete(messageId: String) { execute(builder(url("erp/chat/messages/$messageId", mapOf("school_id" to FeedSession.schoolId))).delete().build()) }
+    suspend fun chatMembers(id: String): ChatMembers = get<ChatMembers>("erp/chat/threads/$id/members", mapOf("school_id" to FeedSession.schoolId)).firstOrNull() ?: ChatMembers()
+    suspend fun chatBlock(id: String, studentId: String, blocked: Boolean): String {
+        post<JsonObject>("erp/chat/threads/$id/block", mapOf("school_id" to FeedSession.schoolId, "student_id" to studentId, "blocked" to blocked))
+        return if (blocked) "Blocked: cannot post in this group" else "Unblocked: can post again"
+    }
+    suspend fun chatSaveGroup(id: String, title: String, staffOnly: Boolean) {
+        execute(builder(url("erp/chat/threads/$id", mapOf("school_id" to FeedSession.schoolId))).put(gson.toJson(mapOf("title" to title, "staff_only" to staffOnly)).toRequestBody("application/json".toMediaType())).build())
+    }
+    suspend fun chatClasses(): List<ChatClass> = get("erp/setup/classes", mapOf("school_id" to FeedSession.schoolId))
+    suspend fun chatMakeGroup(sectionId: String, title: String, staffOnly: Boolean): String =
+        post<JsonObject>("erp/chat/threads", mapOf("school_id" to FeedSession.schoolId, "section_id" to sectionId, "title" to title, "staff_only" to staffOnly)).firstOrNull()
+            ?.get("id")?.takeIf { it.isJsonPrimitive }?.asString ?: throw FeedApiException("Could not make the group")
+    // [2026-12-03] parent: certificate requests (with the child's fee status) and a new request to the school
+    suspend fun myCertificates(studentId: String?): CertRequests =
+        get<CertRequests>("certificate/my-requests", mapOf("student_id" to studentId)).firstOrNull() ?: CertRequests()
+    suspend fun requestCertificate(studentId: String?, type: String, reason: String) {
+        post<JsonObject>("certificate/send-request", mapOf("student_id" to studentId, "requested_for" to type, "reason" to reason, "urgency_level" to "Normal"))
+    }
+    // [2026-12-03] class teachers get the list of who has not paid
+    suspend fun feeRemindTeachers(schoolId: String, body: Map<String, Any>): FeeTeacherResult? {
+        val j = post<JsonObject>("erp/fees/remind-teachers", body + mapOf("school_id" to schoolId)).firstOrNull()
+        return j?.let { gson.fromJson(it, FeeTeacherResult::class.java) }
+    }
+    // [2026-12-03] Student 360 (Student360Screens.kt): classes I can open, a class at a glance, one child, behaviour notes
+    suspend fun s360Classes(schoolId: String): S360Classes? = get<S360Classes>("erp/s360/classes", mapOf("school_id" to schoolId)).firstOrNull()
+    suspend fun s360Section(schoolId: String, sectionId: String): S360Section? = get<S360Section>("erp/s360/sections/$sectionId", mapOf("school_id" to schoolId)).firstOrNull()
+    suspend fun s360Student(schoolId: String, studentId: String): S360Student? = get<S360Student>("erp/s360/students/$studentId", mapOf("school_id" to schoolId)).firstOrNull()
+    suspend fun s360AddNote(schoolId: String, studentId: String, kind: String, category: String, note: String) {
+        post<JsonObject>("erp/s360/students/$studentId/notes", mapOf("school_id" to schoolId, "kind" to kind, "category" to category, "note" to note))
+    }
+    suspend fun s360DeleteNote(schoolId: String, noteId: String) {
+        execute(builder(url("erp/s360/notes/$noteId", mapOf("school_id" to schoolId))).delete().build())
+    }
+    suspend fun feeRemind(schoolId: String, body: Map<String, Any>): FeeRemindResult? {
+        val j = post<JsonObject>("erp/fees/remind", body + mapOf("school_id" to schoolId)).firstOrNull()
+        return j?.let { gson.fromJson(it, FeeRemindResult::class.java) }
+    }
 
     suspend fun publish(body: Map<String, Any?>): PublishResult =
         post<PublishResult>("feed/posts", body).firstOrNull() ?: throw FeedApiException("Could not send")
@@ -515,7 +587,7 @@ object FeedApi {
         onProgress(offset.toDouble() / size)
         var failures = 0
         while (offset < size) {
-            if (!NetworkMonitor.isConnected) throw FeedApiException("No internet connection. Tap Send again to continue the video upload.")
+            if (!NetworkMonitor.isConnected && !NetworkMonitor.checkNow()) throw FeedApiException("No internet connection. Tap Send again to continue the video upload.")
             val len = minOf(chunk, size - offset)
             val base = offset
             val req = Request.Builder().url(uploadLink)

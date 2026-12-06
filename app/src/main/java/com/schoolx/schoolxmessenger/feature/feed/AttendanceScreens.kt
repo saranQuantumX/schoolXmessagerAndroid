@@ -439,6 +439,7 @@ private fun AttendanceHome(
                 val d = home.data
                 when {
                     d != null -> {
+                        if (!purposeIsReport) item { TrialBanner(TrialPlace.ATTENDANCE) }   // [2026-12-03] absent calls on 3 days in the trial
                         d.holiday?.let { h -> item { Banner(Icons.Filled.WbSunny, "$h. You can still mark if school is open.", SX.amber, SX.amberBg) } }
                         if (d.classes.isEmpty()) {
                             item { Box(Modifier.fillMaxWidth().sxCard()) { SXEmptyState(Icons.Filled.Groups, "No classes yet", "You have no classes assigned. Ask the school office to assign your classes.") } }

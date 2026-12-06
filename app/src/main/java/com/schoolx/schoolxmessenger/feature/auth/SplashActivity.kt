@@ -65,6 +65,12 @@ class SplashActivity : AppCompatActivity() {
 
     private fun navigateNext() {
         if (SessionManager.isLoggedIn) {
+            // [2026-12-05] teacher + parent (or more than one staff role) on one number: always the role-choice screen
+            if (AuthNavigator.isMultiRole()) {
+                startActivity(Intent(this, com.schoolx.schoolxmessenger.feature.auth.RoleSelectionActivity::class.java))
+                finish()
+                return
+            }
             if (SessionManager.selectedChild != null && (SessionManager.selectedRoleType == "parent" || SessionManager.selectedRoleType == "student")) {
                 startActivity(Intent(this, ParentMainActivity::class.java))
                 finish()

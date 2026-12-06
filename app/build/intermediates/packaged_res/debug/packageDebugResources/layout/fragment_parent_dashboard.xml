@@ -265,9 +265,10 @@
                     app:layout_constraintStart_toStartOf="@id/tvHeroChildName"
                     app:layout_constraintTop_toBottomOf="@id/metaRow" />
 
-                <!-- Switch Child Button -->
+                <!-- Switch Child Button: hidden [2026-12-05], same as iOS (no switch on the student card) -->
                 <ImageButton
                     android:id="@+id/btnSwitchChild"
+                    android:visibility="gone"
                     android:layout_width="36dp"
                     android:layout_height="36dp"
                     android:background="@drawable/bg_badge_rounded"
@@ -489,14 +490,19 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/attendanceGlanceCard" />
 
-        <!-- Quick Actions Grid (2 Columns) -->
+        <!-- [2026-12-05] Quick Actions: 4 tiles a row inside one white rounded panel, same as the staff Modules tab -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvQuickActions"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:layout_marginTop="8dp"
-            android:layout_marginEnd="10dp"
+            android:layout_marginStart="@dimen/spacing_normal"
+            android:layout_marginTop="12dp"
+            android:layout_marginEnd="@dimen/spacing_normal"
+            android:background="@drawable/bg_quick_create_panel"
+            android:clipToPadding="false"
+            android:elevation="1dp"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="10dp"
             android:nestedScrollingEnabled="false"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"

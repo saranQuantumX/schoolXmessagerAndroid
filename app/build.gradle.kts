@@ -14,8 +14,8 @@ android {
         applicationId = "com.schoolx.schoolxmessenger"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2          // [2026-11-26] 2 = push notifications on (Firebase)
-        versionName = "1.0.1"
+        versionCode = 3          // [2026-12-05] 3 = first release on the organisation Play account (2 = push notifications on)
+        versionName = "1.0.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

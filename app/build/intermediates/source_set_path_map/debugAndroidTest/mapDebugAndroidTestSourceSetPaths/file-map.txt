@@ -1,5 +1,0 @@
-com.schoolx.schoolxmessenger.test.app-core-1.6.1-0 /Users/saranrajshanmugam/.gradle/caches/8.14/transforms/6f3da8452faecf2b1ea8aa2557f28661/transformed/core-1.6.1/res
-com.schoolx.schoolxmessenger.test.app-androidTest-1 /Users/saranrajshanmugam/Desktop/New_androidmessager/app/build/generated/res/resValues/androidTest/debug
-com.schoolx.schoolxmessenger.test.app-mergeDebugAndroidTestResources-2 /Users/saranrajshanmugam/Desktop/New_androidmessager/app/build/intermediates/incremental/debugAndroidTest/mergeDebugAndroidTestResources/merged.dir
-com.schoolx.schoolxmessenger.test.app-mergeDebugAndroidTestResources-3 /Users/saranrajshanmugam/Desktop/New_androidmessager/app/build/intermediates/incremental/debugAndroidTest/mergeDebugAndroidTestResources/stripped.dir
-com.schoolx.schoolxmessenger.test.app-debugAndroidTest-4 /Users/saranrajshanmugam/Desktop/New_androidmessager/app/build/intermediates/merged_res/debugAndroidTest/mergeDebugAndroidTestResources

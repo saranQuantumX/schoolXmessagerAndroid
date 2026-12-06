@@ -176,6 +176,10 @@
         "source": "com.schoolx.schoolxmessenger.app-main-71:/drawable/ic_graduation_cap.xml"
     },
     {
+        "merged": "com.schoolx.schoolxmessenger.app-debug-69:/drawable_ic_insights.xml.flat",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/drawable/ic_insights.xml"
+    },
+    {
         "merged": "com.schoolx.schoolxmessenger.app-debug-69:/drawable_bg_gradient_teaching.xml.flat",
         "source": "com.schoolx.schoolxmessenger.app-main-71:/drawable/bg_gradient_teaching.xml"
     },
@@ -310,6 +314,10 @@
     {
         "merged": "com.schoolx.schoolxmessenger.app-debug-69:/drawable_ic_upload.xml.flat",
         "source": "com.schoolx.schoolxmessenger.app-main-71:/drawable/ic_upload.xml"
+    },
+    {
+        "merged": "com.schoolx.schoolxmessenger.app-debug-69:/drawable_ic_rupee.xml.flat",
+        "source": "com.schoolx.schoolxmessenger.app-main-71:/drawable/ic_rupee.xml"
     },
     {
         "merged": "com.schoolx.schoolxmessenger.app-debug-69:/layout_item_child_picker.xml.flat",

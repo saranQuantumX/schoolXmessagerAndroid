@@ -30,12 +30,9 @@ class ParentQuickActionAdapter(
             binding.tvSubtitle.text = item.subtitle
             binding.ivIcon.setImageResource(item.iconRes)
 
-            if (!item.badgeText.isNullOrEmpty()) {
-                binding.tvBadge.visibility = View.VISIBLE
-                binding.tvBadge.text = item.badgeText
-            } else {
-                binding.tvBadge.visibility = View.GONE
-            }
+            // [2026-12-05] new tile design: name only (same as staff Modules), so subtitle and badge stay hidden
+            binding.tvSubtitle.visibility = View.GONE
+            binding.tvBadge.visibility = View.GONE
 
             binding.root.setOnClickListener {
                 onActionClicked(item)

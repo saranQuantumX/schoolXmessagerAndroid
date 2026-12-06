@@ -341,7 +341,8 @@ class RoleSelectionActivity : AppCompatActivity() {
 
         binding.logoutButton.setOnClickListener {
             SessionManager.logout()
-            startActivity(Intent(this, CountryListActivity::class.java).apply {
+            // [2026-12-05] back to the mobile number screen (the country stays chosen), like every other logout
+            startActivity(Intent(this, if (SessionManager.selectedCountry != null) LoginActivity::class.java else CountryListActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             })
             finish()

@@ -447,8 +447,9 @@ fun ComposeStep(model: ComposeModel, onClose: () -> Unit, onNext: () -> Unit) {
 
             if (model.kind == SXPostKind.VOICE) VoiceRecorderCard(model)
 
-            // Text messages are text only: no photos / files (use Notice, Homework, Event or File for those)
-            if (model.kind != SXPostKind.MESSAGE) Column(Modifier.fillMaxWidth().sxCard(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            // Text and voice messages have no photos / files (use Notice, Homework, Event or File for those)
+            // [2026-12-06] voice too: the box no longer shows on the voice screen
+            if (model.kind != SXPostKind.MESSAGE && model.kind != SXPostKind.VOICE) Column(Modifier.fillMaxWidth().sxCard(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Attachments", style = SX.captionBold)
                 // [2026-11-25] Photos + 1 video (multi-pick) and documents. Kept on the phone; uploaded on Send.
                 SXAttachButtons(model.uploads)
@@ -622,6 +623,8 @@ private fun VoiceRecorderCard(model: ComposeModel) {
                 Text("Delete recording", color = SX.red, fontWeight = FontWeight.SemiBold)
             }
         }
+        // [2026-12-03] trial pack: emergency voice as a call 3 times, voice message as a call 2 times
+        TrialBanner(TrialPlace.VOICE, emergency = model.isEmergency)
         // [2026-11-29] tell the sender this also rings parents' phones
         if (model.options?.voiceCall == true) {
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(SX.tint).padding(12.dp).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.Top) {

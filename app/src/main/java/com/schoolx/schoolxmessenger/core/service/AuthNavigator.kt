@@ -76,6 +76,21 @@ object AuthNavigator {
         return AuthDestination.PRIORITY_SCREEN
     }
 
+    /**
+     * [2026-12-05] More than one login on this number (staff and parent, or staff of more than one school / role):
+     * every app open lands on the role-choice (priority) screen, never straight on the last dashboard.
+     * A parent with only children (no staff role) is not counted: they switch child inside the parent app.
+     */
+    fun isMultiRole(): Boolean {
+        val d = SessionManager.userDetails ?: return false
+        val staff = d.staffDetails ?: emptyList()
+        val staffSchoolIds = staff.mapNotNull { it.schoolId?.takeIf { id -> id.isNotEmpty() } }.toSet()
+        val extraPrincipal = (d.principalSchools ?: emptyList()).filter { !it.schoolId.isNullOrEmpty() && it.schoolId !in staffSchoolIds }.distinctBy { it.schoolId }
+        val staffCount = staff.size + extraPrincipal.size
+        val childCount = d.childDetails?.size ?: 0
+        return staffCount > 1 || (staffCount >= 1 && childCount >= 1)
+    }
+
     fun navigateAfterAuth(activity: Activity) {
         // [2026-11-21] Signed in: register this phone's FCM token with the backend for the signed-in account.
         // [2026-11-26] The notification permission is asked on the main screen (this screen closes at once).

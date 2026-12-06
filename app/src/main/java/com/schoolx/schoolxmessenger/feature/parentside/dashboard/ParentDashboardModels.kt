@@ -12,9 +12,12 @@ enum class ParentQuickActionType {
     EXAM_TIME_TABLE,
     EXAM_MARKS,
     CERTIFICATE_REQUEST,
+    MEETINGS,   // [2026-12-03] parent-teacher meetings: book a slot
+    CHAT,       // [2026-12-06] the class group chat
     QUESTION_PAPER,
     HOMEWORK, // [2026-11-21] homework with photos / files
-    LEAVE_REQUEST, LEAVE_HISTORY // [2026-11-28] apply for leave; every request with the class teacher's answer
+    LEAVE_REQUEST, LEAVE_HISTORY, // [2026-11-28] apply for leave; every request with the class teacher's answer
+    FEES // [2026-12-03] the child's fees and receipts (only when the school uses the fee module)
 }
 
 data class ParentQuickActionItem(
