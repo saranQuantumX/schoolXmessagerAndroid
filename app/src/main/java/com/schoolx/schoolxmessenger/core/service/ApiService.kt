@@ -258,6 +258,8 @@ object ApiClient {
             val authHeader = if (token.startsWith("Bearer ")) token else "Bearer $token"
             builder.header("Authorization", authHeader)
         }
+        // [2026-12-13] an earlier academic year being looked at (view-only)
+        com.schoolx.schoolxmessenger.feature.feed.SXYearStore.headerValue?.let { builder.header("X-Academic-Year", it) }
 
         val ct = original.body?.contentType()
         if (ct == null || ct.type != "multipart") {

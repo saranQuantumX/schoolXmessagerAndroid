@@ -187,11 +187,11 @@ fun StaffAttendanceReportScreen(model: StaffAttendanceReportModel, onClose: () -
                     SXChip("Today", selected = model.which == "today") { model.which = "today"; model.filter = null }
                     SXChip("Yesterday", selected = model.which == "yesterday") { model.which = "yesterday"; model.filter = null }
                     SXChip(if (model.which == "custom") model.custom?.label ?: "Pick date" else "Pick date", selected = model.which == "custom", icon = Icons.Filled.DateRange) {
-                        val c = Calendar.getInstance()
+                        val c = Calendar.getInstance().apply { time = SXYearStore.today() }
                         DatePickerDialog(ctx, { _, y, m, d ->
                             model.loadDay(String.format(Locale.US, "%04d-%02d-%02d", y, m + 1, d))
                         }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)).apply {
-                            datePicker.maxDate = System.currentTimeMillis()
+                            datePicker.maxDate = SXYearStore.today().time
                         }.show()
                     }
                 }
@@ -297,7 +297,7 @@ fun StaffDayRowView(row: StaffDayRow, showName: Boolean, onClick: (() -> Unit)? 
 @Composable
 fun StaffMonthScreen(staff: StaffDayStaff, onClose: () -> Unit) {
     val ymFmt = remember { SimpleDateFormat("yyyy-MM", Locale.US) }
-    val thisMonth = remember { ymFmt.format(Calendar.getInstance().time) }
+    val thisMonth = remember { ymFmt.format(SXYearStore.today()) }
     var month by remember { mutableStateOf(thisMonth) }
     var data by remember { mutableStateOf<StaffMonthReport?>(null) }
     var loading by remember { mutableStateOf(true) }

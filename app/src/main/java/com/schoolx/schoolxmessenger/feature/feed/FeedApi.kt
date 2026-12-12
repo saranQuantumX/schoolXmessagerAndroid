@@ -323,6 +323,7 @@ object FeedApi {
     }
 
     private fun builder(u: okhttp3.HttpUrl) = Request.Builder().url(u).header("Accept", "application/json").apply { authHeader()?.let { header("Authorization", it) } }
+        .apply { SXYearStore.headerValue?.let { header("X-Academic-Year", it) } }   // [2026-12-13] an earlier year being looked at
 
     private suspend inline fun <reified T> get(path: String, query: Map<String, String?> = emptyMap()): List<T> =
         execute(builder(url(path, query)).get().build()).map { gson.fromJson(it, T::class.java) }
@@ -403,6 +404,8 @@ object FeedApi {
         post<JsonObject>("erp/ptm/slots/$slotId/close", mapOf("school_id" to FeedSession.schoolId, "reason" to reason))
     }
     // [2026-12-06] class group chat (ChatScreens.kt): groups, messages, post, delete, block / unblock, settings
+    // [2026-12-13] academic year switch: current year first, then earlier years
+    suspend fun years(schoolId: String): List<SXYearItem> = get<SXYears>("erp/years", mapOf("school_id" to schoolId)).firstOrNull()?.years.orEmpty()
     suspend fun chatGroups(): ChatGroups = get<ChatGroups>("erp/chat/threads", mapOf("school_id" to FeedSession.schoolId)).firstOrNull() ?: ChatGroups()
     suspend fun chatMessages(id: String): ChatThreadData = get<ChatThreadData>("erp/chat/threads/$id/messages", mapOf("school_id" to FeedSession.schoolId)).firstOrNull() ?: throw FeedApiException("Group not found")
     suspend fun chatSend(id: String, text: String) { post<JsonObject>("erp/chat/threads/$id/messages", mapOf("school_id" to FeedSession.schoolId, "text" to text)) }

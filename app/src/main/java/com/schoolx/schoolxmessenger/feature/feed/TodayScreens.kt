@@ -233,6 +233,7 @@ private fun TodayHeader(date: String, greeting: String, name: String, subtitle: 
             Spacer(Modifier.height(4.dp))
             Text(if (first.isEmpty()) greeting else "$greeting, $first", style = SX.title(26).copy(color = Color.White), maxLines = 2)
             if (subtitle.isNotEmpty()) Text(subtitle, style = SX.caption.copy(color = Color.White.copy(alpha = 0.85f)), maxLines = 2, overflow = TextOverflow.Ellipsis)
+            SXYearChip(Modifier.padding(top = 6.dp))   // [2026-12-13] academic year switch
         }
         trailing()
     }
@@ -305,7 +306,7 @@ fun StaffTodayScreen(model: StaffTodayModel, onNavigate: (TodayDestination) -> U
         p != null -> PrincipalTodayContent(p, model.refreshing, { model.refresh() }, onNavigate)
         t != null -> TeacherTodayContent(t, model.refreshing, { model.refresh() }, onNavigate)
         else -> TodayScaffold(false, { model.load() }) {
-            TodayHeader(SXDate.ymd(java.util.Date()), "Hello", "", "")
+            TodayHeader(SXDate.ymd(SXYearStore.today()), "Hello", "", "")
             LoadingOrError(model.error) { model.load() }
         }
     }
@@ -640,7 +641,7 @@ fun ParentTodayScreen(model: ParentTodayModel, onNavigate: (TodayDestination) ->
     val d = model.data
     if (d == null) {
         TodayScaffold(false, { model.load() }) {
-            TodayHeader(SXDate.ymd(java.util.Date()), "Hello", "", "")
+            TodayHeader(SXDate.ymd(SXYearStore.today()), "Hello", "", "")
             LoadingOrError(model.error) { model.load() }
         }
         return

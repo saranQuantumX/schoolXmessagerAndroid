@@ -32,7 +32,8 @@ class SchoolXApplication : Application() {
                 }
             }
             override fun onActivityStarted(activity: Activity) {}
-            override fun onActivityResumed(activity: Activity) {}
+            // [2026-12-13] "Viewing 2025-26 · view-only" bar on every screen while an earlier year is open
+            override fun onActivityResumed(activity: Activity) { com.schoolx.schoolxmessenger.feature.feed.SXYearBar.sync(activity) }
             override fun onActivityPaused(activity: Activity) {}
             override fun onActivityStopped(activity: Activity) {}
             override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}

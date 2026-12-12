@@ -147,7 +147,7 @@ object AttColors {
 object AttDay {
     private val ist: TimeZone = TimeZone.getTimeZone("Asia/Kolkata")
     private fun fmt(p: String) = SimpleDateFormat(p, Locale.US).apply { timeZone = ist }
-    val today: String get() = fmt("yyyy-MM-dd").format(java.util.Date())
+    val today: String get() = fmt("yyyy-MM-dd").format(SXYearStore.today())   // [2026-12-13] earlier year: its last day
     val thisMonth: String get() = today.take(7)
     /** Noon of that day (Indian time) in epoch millis, for the date picker's limits. */
     fun millis(day: String): Long = (runCatching { fmt("yyyy-MM-dd").parse(day) }.getOrNull()?.time ?: System.currentTimeMillis()) + 12 * 3600 * 1000L

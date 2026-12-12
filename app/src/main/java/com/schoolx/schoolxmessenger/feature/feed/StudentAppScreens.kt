@@ -140,7 +140,7 @@ object SAFmt {
     private fun iso() = SimpleDateFormat("yyyy-MM-dd", Locale.US)
     fun date(s: String?): java.util.Date? = s?.takeIf { it.length >= 10 }?.let { runCatching { iso().parse(it.substring(0, 10)) }.getOrNull() }
     fun str(d: java.util.Date): String = iso().format(d)
-    fun today(): String = str(java.util.Date())
+    fun today(): String = str(SXYearStore.today())   // [2026-12-13] earlier year: its last day
     fun fmt(s: String?, pattern: String): String = date(s)?.let { SimpleDateFormat(pattern, Locale("en", "IN")).format(it) } ?: ""
     fun friendly(s: String?): String {
         val d = date(s) ?: return ""

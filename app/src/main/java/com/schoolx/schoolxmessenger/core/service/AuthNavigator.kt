@@ -92,6 +92,7 @@ object AuthNavigator {
     }
 
     fun navigateAfterAuth(activity: Activity) {
+        com.schoolx.schoolxmessenger.feature.feed.SXYearStore.current = null   // [2026-12-13] sign-in / role switch: current year
         // [2026-11-21] Signed in: register this phone's FCM token with the backend for the signed-in account.
         // [2026-11-26] The notification permission is asked on the main screen (this screen closes at once).
         PushNotificationManager.uploadCurrentToken()
