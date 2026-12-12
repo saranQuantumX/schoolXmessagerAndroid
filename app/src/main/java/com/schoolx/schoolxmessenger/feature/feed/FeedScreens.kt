@@ -19,6 +19,13 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.VerticalDivider
+import androidx.compose.runtime.key
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -163,8 +170,16 @@ fun InboxScreen(model: InboxModel, showsHeader: Boolean = true, lockedTitle: Str
         InboxAudience.STAFF -> listOf("all" to "All", "unread" to "Unread", "ack" to "Need acknowledgement")
     }
     LaunchedEffect(Unit) { if (model.items.isEmpty()) model.load() }
+    // [2026-12-13] Tablets (and any window 840 dp or wider): list on the left, the chosen message in full on the
+    // right, like iPad. Phones and narrow windows keep the card feed as before.
+    var selectedId by remember { mutableStateOf<String?>(null) }
+    val current = model.items.firstOrNull { it.id == selectedId } ?: model.items.firstOrNull()
+    val openFile: (String) -> Unit = { url -> if (!openAttachment(context, url)) model.errorMessage = "This file couldn't be opened." }
 
-    Column(Modifier.fillMaxSize().background(SX.canvas)) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(SX.canvas)) {
+    val split = maxWidth >= 840.dp
+    val listWidth = (maxWidth * 0.38f).coerceAtMost(420.dp)
+    Column(Modifier.fillMaxSize()) {
         if (showsHeader) {
             // [2026-11-21] Common top bar (brand gradient behind the status bar)
             SXTopBar(
@@ -178,6 +193,62 @@ fun InboxScreen(model: InboxModel, showsHeader: Boolean = true, lockedTitle: Str
                 ) { Icon(Icons.Filled.Close, "Close", tint = Color.White, modifier = Modifier.size(20.dp)) }
             }
         }
+        if (split) Row(Modifier.weight(1f).fillMaxWidth()) {
+            Column(Modifier.width(listWidth).fillMaxHeight()) {
+                InboxFilterBar(model, children, filters, lockedTitle)
+                PullToRefreshBox(isRefreshing = model.refreshing, onRefresh = { model.refresh() }, modifier = Modifier.weight(1f)) {
+                    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (model.items.isEmpty() && !model.isLoading) item { InboxEmpty(model, lockedTitle) }
+                        items(model.items, key = { it.id }) { post ->
+                            if (post.id == model.items.lastOrNull()?.id && model.nextCursor != null) LaunchedEffect("more-${post.id}") { model.load(reset = false) }
+                            InboxRow(post, selected = post.id == current?.id) { selectedId = post.id }
+                        }
+                        if (model.isLoading && model.items.isEmpty()) item { Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() } }
+                    }
+                }
+            }
+            VerticalDivider(color = SX.hairline)
+            Box(Modifier.weight(1f).fillMaxHeight()) {
+                if (current != null) key(current.id) {
+                    // a message counts as read when it is opened here (not when its row scrolls past)
+                    LaunchedEffect(current.id) { model.markRead(current) }
+                    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Box(Modifier.widthIn(max = 760.dp)) {
+                            InboxCard(current, onAcknowledge = { model.acknowledge(current) }, onOpen = openFile, fullText = true)
+                        }
+                    }
+                } else Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    SXEmptyState(Icons.Filled.Inbox, "Choose a message", "Tap a message on the left to read it here.")
+                }
+            }
+        } else {
+        InboxFilterBar(model, children, filters, lockedTitle)
+        PullToRefreshBox(isRefreshing = model.refreshing, onRefresh = { model.refresh() }, modifier = Modifier.weight(1f)) {
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (model.items.isEmpty() && !model.isLoading) item { InboxEmpty(model, lockedTitle) }
+                items(model.items, key = { it.id }) { post ->
+                    LaunchedEffect(post.id) { model.markRead(post) }
+                    if (post.id == model.items.lastOrNull()?.id && model.nextCursor != null) LaunchedEffect("more-${post.id}") { model.load(reset = false) }
+                    InboxCard(post, onAcknowledge = { model.acknowledge(post) }, onOpen = openFile)
+                }
+                if (model.isLoading && model.items.isEmpty()) item { Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() } }
+            }
+        }
+        }
+    }
+    }
+    model.errorMessage?.let { ErrorDialog(it) { model.errorMessage = null } }
+}
+
+@Composable
+private fun InboxEmpty(model: InboxModel, lockedTitle: String?) {
+    SXEmptyState(Icons.Filled.Inbox, lockedTitle?.let { "No ${it.lowercase(Locale.US)} yet" } ?: if (model.filter == "all") "Nothing yet" else "Nothing here",
+        if (model.audience == InboxAudience.PARENT) "Messages, notices, homework and files from school will appear here." else "Messages from the principal and office will appear here.")
+}
+
+/** Child switcher (parents with more than one child) and the filter chips, above the feed or the tablet list. */
+@Composable
+private fun InboxFilterBar(model: InboxModel, children: List<com.schoolx.schoolxmessenger.core.service.ChildDetail>, filters: List<Pair<String, String>>, lockedTitle: String?) {
         if (model.audience == InboxAudience.PARENT && children.size > 1) {
             LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(children, key = { it.studentId ?: it.name.orEmpty() }) { child ->
@@ -210,28 +281,11 @@ fun InboxScreen(model: InboxModel, showsHeader: Boolean = true, lockedTitle: Str
                 SXChip(label, selected = model.filter == key, count = count) { model.filter = key; model.load() }
             }
         }
-        PullToRefreshBox(isRefreshing = model.refreshing, onRefresh = { model.refresh() }, modifier = Modifier.weight(1f)) {
-            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (model.items.isEmpty() && !model.isLoading) item {
-                    SXEmptyState(Icons.Filled.Inbox, lockedTitle?.let { "No ${it.lowercase(Locale.US)} yet" } ?: if (model.filter == "all") "Nothing yet" else "Nothing here",
-                        if (model.audience == InboxAudience.PARENT) "Messages, notices, homework and files from school will appear here." else "Messages from the principal and office will appear here.")
-                }
-                items(model.items, key = { it.id }) { post ->
-                    LaunchedEffect(post.id) { model.markRead(post) }
-                    if (post.id == model.items.lastOrNull()?.id && model.nextCursor != null) LaunchedEffect("more-${post.id}") { model.load(reset = false) }
-                    InboxCard(post, onAcknowledge = { model.acknowledge(post) }, onOpen = { url ->
-                        if (!openAttachment(context, url)) model.errorMessage = "This file couldn't be opened."
-                    })
-                }
-                if (model.isLoading && model.items.isEmpty()) item { Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() } }
-            }
-        }
-    }
-    model.errorMessage?.let { ErrorDialog(it) { model.errorMessage = null } }
 }
 
 @Composable
-fun InboxCard(post: FeedPost, onAcknowledge: () -> Unit, onOpen: (String) -> Unit) {
+fun InboxCard(post: FeedPost, onAcknowledge: () -> Unit, onOpen: (String) -> Unit, fullText: Boolean = false) {
+    // fullText: [2026-12-13] true in the tablet detail pane (the whole message, not 4 lines)
     var expanded by remember { mutableStateOf(false) }
     val emergency = post.isEmergency == true
     Column(
@@ -255,7 +309,7 @@ fun InboxCard(post: FeedPost, onAcknowledge: () -> Unit, onOpen: (String) -> Uni
         Text(post.title, style = SX.headline)
         KindDetails(post)
         if (!post.body.isNullOrEmpty()) {
-            Text(post.body, style = SX.body.copy(color = SX.ink.copy(alpha = 0.85f)), maxLines = if (expanded) Int.MAX_VALUE else 4, overflow = TextOverflow.Ellipsis,
+            Text(post.body, style = SX.body.copy(color = SX.ink.copy(alpha = 0.85f)), maxLines = if (expanded || fullText) Int.MAX_VALUE else 4, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.clickable { expanded = !expanded })
         }
         post.voiceUrl?.takeIf { it.isNotEmpty() }?.let { VoicePlayer(it, post.voiceDuration ?: 0) }
@@ -266,6 +320,37 @@ fun InboxCard(post: FeedPost, onAcknowledge: () -> Unit, onOpen: (String) -> Uni
                 Text("Acknowledged", style = SX.captionBold.copy(color = SX.green))
             } else SXPrimaryButton("Acknowledge · school asked for it", icon = Icons.Filled.Check, onClick = onAcknowledge)
         }
+    }
+}
+
+/** [2026-12-13] Tablet list row: who and when, the title, the start of the text. Unread is bold with a dot. */
+@Composable
+private fun InboxRow(post: FeedPost, selected: Boolean, onClick: () -> Unit) {
+    val emergency = post.isEmergency == true
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+            .background(if (selected) SX.tint else Color.White)
+            .border(if (selected) 1.5.dp else 1.dp, if (selected) SX.indigo.copy(alpha = 0.45f) else SX.hairline, RoundedCornerShape(14.dp))
+            .clickable(onClick = onClick).padding(12.dp)
+    ) {
+        Box(Modifier.size(32.dp).clip(RoundedCornerShape(9.dp)).background(if (emergency) SX.redBg else post.kind.bg), contentAlignment = Alignment.Center) {
+            Icon(post.kind.icon, null, tint = if (emergency) SX.red else post.kind.fg, modifier = Modifier.size(16.dp))
+        }
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(listOfNotNull(post.senderName, post.senderRole).filter { it.isNotEmpty() }.joinToString(" · "), style = SX.captionBold.copy(color = SX.muted), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                Spacer(Modifier.width(6.dp))
+                Text(SXDate.short(post.sentAt), style = SX.caption, maxLines = 1)
+            }
+            Spacer(Modifier.height(3.dp))
+            Text(post.title, style = SX.body.copy(fontWeight = if (post.isRead == true) FontWeight.Normal else FontWeight.SemiBold), maxLines = 2, overflow = TextOverflow.Ellipsis)
+            when {
+                !post.body.isNullOrEmpty() -> Text(post.body, style = SX.caption, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                !post.voiceUrl.isNullOrEmpty() -> Text("Voice message", style = SX.caption)
+            }
+        }
+        if (post.isRead != true) { Spacer(Modifier.width(8.dp)); Box(Modifier.padding(top = 6.dp).size(8.dp).clip(CircleShape).background(SX.indigo)) }
     }
 }
 
