@@ -89,6 +89,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -1132,6 +1133,17 @@ private fun ReportDayRow(d: AttReportDay) {
 
 // MARK: - Parent: one child's month
 
+/** [2026-12-10] A day absent in only one half (marked forenoon / afternoon absent, in the app or on the web):
+ *  "Forenoon absent" / "Afternoon absent" instead of a full absent day. null = not a half day. */
+private fun halfAbsent(d: AttStudentDay): String? {
+    val fn = d.forenoon ?: return null; val an = d.afternoon ?: return null
+    return when {
+        fn == "absent" && an != "absent" -> "Forenoon absent"
+        an == "absent" && fn != "absent" -> "Afternoon absent"
+        else -> null
+    }
+}
+
 private class ChildState(private val scope: CoroutineScope, val studentId: String?) {
     var month by mutableStateOf(AttDay.thisMonth)
     var data by mutableStateOf<AttStudentMonth?>(null)
@@ -1183,17 +1195,19 @@ private fun ChildAttendanceScreen(studentId: String?, onClose: () -> Unit) {
                     item { MonthCalendar(st, d) }
                     val notable = d.days.filter { it.status != "present" }.reversed()
                     if (notable.isNotEmpty()) {
-                        item { Text("Absent, late and leave days", style = SX.captionBold.copy(color = SX.muted), modifier = Modifier.padding(start = 4.dp)) }
+                        item { Text("Absent, half day, late and leave days", style = SX.captionBold.copy(color = SX.muted), modifier = Modifier.padding(start = 4.dp)) }
                         items(notable, key = { it.date }) { day ->
                             val s = AttStatus.from(day.status)
+                            val half = halfAbsent(day)
                             Row(Modifier.fillMaxWidth().sxCard(12.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Icon(s.icon, null, tint = s.fg, modifier = Modifier.size(20.dp))
                                 Spacer(Modifier.width(12.dp))
                                 Column(Modifier.weight(1f)) {
                                     Text(AttDay.long(day.date), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = SX.ink)
+                                    if (half != null) Text(if (half.startsWith("Forenoon")) "Present in the afternoon" else "Present in the forenoon", style = SX.caption)
                                     if (day.note.isNotEmpty()) Text(day.note, style = SX.caption)
                                 }
-                                SXTag(s.label, s.fg, s.bg)
+                                if (half != null) SXTag(half, SX.amber, SX.amberBg) else SXTag(s.label, s.fg, s.bg)
                             }
                         }
                     }
@@ -1208,6 +1222,7 @@ private fun ChildAttendanceScreen(studentId: String?, onClose: () -> Unit) {
 @Composable
 private fun MonthCalendar(st: ChildState, d: AttStudentMonth) {
     val byDay = d.days.associate { it.date to AttStatus.from(it.status) }
+    val halfDay = d.days.mapNotNull { day -> halfAbsent(day)?.let { day.date to it.startsWith("Forenoon") } }.toMap()   // date -> forenoon absent?
     val cells = AttDay.monthCells(st.month)
     val today = AttDay.today
     Column(Modifier.fillMaxWidth().sxCard(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1226,12 +1241,17 @@ private fun MonthCalendar(st: ChildState, d: AttStudentMonth) {
                     Box(Modifier.weight(1f).height(38.dp), contentAlignment = Alignment.Center) {
                         if (day != null) {
                             val s = byDay[day]
+                            val fnAbsent = halfDay[day]   // half day: the absent half red, the other half green
                             val bg = when (s) { null -> Color.Transparent; AttStatus.PRESENT -> SX.greenBg; else -> s.fg }
-                            val fg = when (s) { null -> if (day > today) SX.muted.copy(alpha = 0.4f) else SX.ink; AttStatus.PRESENT -> SX.green; else -> Color.White }
+                            val fg = when { fnAbsent != null -> SX.ink; s == null -> if (day > today) SX.muted.copy(alpha = 0.4f) else SX.ink; s == AttStatus.PRESENT -> SX.green; else -> Color.White }
+                            val fill = if (fnAbsent != null) {
+                                val l = if (fnAbsent) SX.redBg else SX.greenBg; val r = if (fnAbsent) SX.greenBg else SX.redBg
+                                Brush.horizontalGradient(0f to l, 0.5f to l, 0.5f to r, 1f to r)
+                            } else Brush.linearGradient(listOf(bg, bg))
                             Box(
-                                Modifier.size(34.dp).clip(CircleShape).background(bg)
-                                    .border(1.5.dp, if (day == today) SX.indigo else Color.Transparent, CircleShape)
-                                    .semantics { contentDescription = "${AttDay.long(day)}: ${s?.label ?: "not marked"}" },
+                                Modifier.size(34.dp).clip(CircleShape).background(fill)
+                                    .border(1.5.dp, if (day == today) SX.indigo else if (fnAbsent != null) SX.red else Color.Transparent, CircleShape)
+                                    .semantics { contentDescription = "${AttDay.long(day)}: ${if (fnAbsent != null) (if (fnAbsent) "forenoon absent" else "afternoon absent") else s?.label ?: "not marked"}" },
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text("${day.takeLast(2).toIntOrNull() ?: 0}", fontSize = 14.sp, fontWeight = if (s == null) FontWeight.Normal else FontWeight.Bold, color = fg)
@@ -1242,7 +1262,7 @@ private fun MonthCalendar(st: ChildState, d: AttStudentMonth) {
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)) {
-            Legend(SX.greenBg, "Present"); Legend(SX.red, "Absent"); Legend(SX.amber, "Late"); Legend(AttColors.blue, "Leave")
+            Legend(SX.greenBg, "Present"); Legend(SX.red, "Absent"); Legend(SX.redBg, "Half day"); Legend(SX.amber, "Late"); Legend(AttColors.blue, "Leave")
         }
     }
 }
