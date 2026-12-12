@@ -19,6 +19,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -34,6 +35,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -183,17 +187,22 @@ fun StaffLeaveApprovalScreen(model: StaffLeaveApprovalModel, onClose: () -> Unit
                     SXEmptyState(Icons.Filled.Warning, "Couldn't load", model.error.orEmpty())
                     TextButton(onClick = { model.load() }) { Text("Try again", color = SX.indigo) }
                 }
-                page != null && page.items.isNotEmpty() -> LazyColumn(
-                    Modifier.fillMaxSize(),
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    items(page.items, key = { it.id }) { item ->
-                        LeaveApprovalCard(
-                            item, busy = model.busyId == item.id,
-                            onApprove = { remarks = ""; approving = item },
-                            onReject = { remarks = ""; rejecting = item }
-                        )
+                // [2026-12-13] tablet / wide (SXSplit): the same request cards with the same Approve / Reject buttons, two side by side
+                page != null && page.items.isNotEmpty() -> BoxWithConstraints(Modifier.fillMaxSize()) {
+                    LazyVerticalGrid(
+                        columns = GridCells.Fixed(if (maxWidth >= SXSplit.minWidth) 2 else 1),
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        items(page.items, key = { it.id }) { item ->
+                            LeaveApprovalCard(
+                                item, busy = model.busyId == item.id,
+                                onApprove = { remarks = ""; approving = item },
+                                onReject = { remarks = ""; rejecting = item }
+                            )
+                        }
                     }
                 }
                 else -> SXEmptyState(

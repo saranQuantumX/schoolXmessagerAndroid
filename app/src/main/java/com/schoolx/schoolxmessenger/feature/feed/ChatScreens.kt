@@ -17,6 +17,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -54,6 +55,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -103,13 +105,16 @@ internal fun chatTime(iso: String?): String = runCatching {
 private fun initialsOf(s: String?) = (s ?: "").split(" ").mapNotNull { it.firstOrNull()?.uppercase() }.take(2).joinToString("")
 
 @Composable
-private fun ChatTopBar(title: String, subtitle: String?, onBack: () -> Unit, actions: @Composable () -> Unit = {}) {
+// [2026-12-13] onBack null = no back button (the right side of the tablet split has nowhere to go back to)
+private fun ChatTopBar(title: String, subtitle: String?, onBack: (() -> Unit)?, actions: @Composable () -> Unit = {}) {
     val top = LocalTopInset.current
     Row(Modifier.fillMaxWidth().clip(SX.headerShape).background(SX.headerBrush).padding(top = top + 10.dp, bottom = 16.dp, start = 16.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(40.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.18f)).clickable(onClick = onBack), contentAlignment = Alignment.Center) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = Color.White)
+        if (onBack != null) {
+            Box(Modifier.size(40.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.18f)).clickable(onClick = onBack), contentAlignment = Alignment.Center) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = Color.White)
+            }
+            Spacer(Modifier.width(12.dp))
         }
-        Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(title, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (!subtitle.isNullOrEmpty()) Text(subtitle, fontSize = 12.5.sp, color = Color.White.copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -133,23 +138,48 @@ fun ChatGroupsScreen(onBack: () -> Unit, parent: Boolean) {
     var open by remember { mutableStateOf<String?>(null) }
     var making by remember { mutableStateOf(false) }
     LaunchedEffect(reload) { try { data = FeedApi.chatGroups(); error = null } catch (e: Exception) { error = e.message } }
-    BackHandler(enabled = open != null) { open = null; reload++ }
-    open?.let { ChatThreadScreen(it) { open = null; reload++ }; return }
+    // [2026-12-13] tablet / wide (SXSplit): groups on the left, the open group on the right; phone unchanged
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val w = maxWidth
+        if (w >= SXSplit.minWidth) {
+            val shown = open ?: data?.rows?.firstOrNull()?.id
+            // unread counts on the left follow the group that was read on the right
+            LaunchedEffect(open) { if (open != null) reload++ }
+            SXSplitPane(w, list = { ChatGroupsList(data, error, parent, shown, onBack, { reload++ }, { making = true }) { open = it } }) {
+                if (shown != null) key(shown) { ChatThreadScreen(shown, onBack = null) }
+                else SXSplitPlaceholder(Icons.Filled.Forum, "Choose a group", "Tap a group on the left to open it here.")
+            }
+        } else {
+            BackHandler(enabled = open != null) { open = null; reload++ }
+            val o = open
+            if (o != null) ChatThreadScreen(o) { open = null; reload++ }
+            else ChatGroupsList(data, error, parent, null, onBack, { reload++ }, { making = true }) { open = it }
+        }
+    }
+    if (making) NewGroupDialog({ making = false }) { id -> making = false; reload++; open = id }
+}
+
+/** The groups column: the whole phone screen, or the left side on a tablet (selected = highlighted row). */
+@Composable
+private fun ChatGroupsList(data: ChatGroups?, error: String?, parent: Boolean, selected: String?, onBack: () -> Unit, onRetry: () -> Unit, onNew: () -> Unit, onOpen: (String) -> Unit) {
     Column(Modifier.fillMaxSize().background(SX.canvas)) {
         ChatTopBar("Class group", if (parent) listOf(FeedSession.childName, FeedSession.childClass).filter { it.isNotEmpty() }.joinToString(" · ") else "Talk with your classes", onBack) {
-            if (!parent) BarIcon(Icons.Filled.Add, "New group") { making = true }
+            if (!parent) BarIcon(Icons.Filled.Add, "New group", onNew)
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
             val d = data
             when {
-                d == null && error != null -> SAError(error!!) { reload++ }
+                d == null && error != null -> SAError(error, onRetry)
                 d == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = SX.indigo) }
                 d.rows.isEmpty() -> Box(Modifier.fillMaxSize().padding(24.dp)) {
                     SXEmptyState(Icons.Filled.Forum, "No group yet", if (parent) "When the school opens a group for your child's class, you can talk with the teachers and the class here." else "Tap + to make a group for a class you teach. All its students and teachers are in it.")
                 }
                 else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     items(d.rows, key = { it.id }) { g ->
-                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color.White).clickable { open = g.id }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        val on = g.id == selected
+                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(if (on) SX.tint else Color.White)
+                            .border(1.5.dp, if (on) SX.indigo.copy(alpha = 0.45f) else Color.Transparent, RoundedCornerShape(18.dp))
+                            .clickable { onOpen(g.id) }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.size(46.dp).clip(CircleShape).background(SX.tint), contentAlignment = Alignment.Center) { Icon(Icons.Filled.Groups, null, tint = SX.indigo) }
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
@@ -170,7 +200,6 @@ fun ChatGroupsScreen(onBack: () -> Unit, parent: Boolean) {
             }
         }
     }
-    if (making) NewGroupDialog({ making = false }) { id -> making = false; reload++; open = id }
 }
 
 @Composable
@@ -223,7 +252,7 @@ private fun NewGroupDialog(onClose: () -> Unit, onMade: (String) -> Unit) {
 // MARK: - one group
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun ChatThreadScreen(id: String, onBack: () -> Unit) {
+fun ChatThreadScreen(id: String, onBack: (() -> Unit)?) {
     var data by remember { mutableStateOf<ChatThreadData?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var text by remember { mutableStateOf("") }
@@ -240,7 +269,8 @@ fun ChatThreadScreen(id: String, onBack: () -> Unit) {
     LaunchedEffect(id, tick) { load() }
     // new messages show up while the group is open
     LaunchedEffect(id) { while (true) { delay(8000); load() } }
-    BackHandler(onBack = onBack)
+    // on the tablet split the system back closes the whole Chat screen (handled by the list), not this group
+    if (onBack != null) BackHandler(onBack = onBack)
     val d = data
     Column(Modifier.fillMaxSize().background(SX.canvas)) {
         ChatTopBar(d?.title ?: "Class group", if (d?.staffOnly == true) "Only teachers post" else "Teachers and students", onBack) {

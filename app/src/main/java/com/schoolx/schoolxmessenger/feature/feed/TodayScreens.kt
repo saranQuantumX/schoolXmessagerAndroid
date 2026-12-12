@@ -319,14 +319,14 @@ private fun PrincipalTodayContent(d: PrincipalToday, loading: Boolean, refresh: 
         TodayHeader(d.date, d.greeting, d.name.orEmpty(), listOfNotNull(d.roleLabel, d.school.name, d.school.academicYear?.let { "AY $it" }).joinToString(" · ")) {
             HeaderButtons(unread = false, onNavigate = onNavigate)
         }
-        Column(Modifier.offset(y = (-40).dp).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(22.dp)) {
-            EmergencyCards(d.emergencies, role = "staff")
-            TrialBanner(TrialPlace.HOME)   // [2026-12-03] "You are using the 7-day trial" + calls left
+        SXCardColumns(Modifier.offset(y = (-40).dp).padding(horizontal = 16.dp)) {   // [2026-12-13] tablet / wide: the same cards in the same order, two side by side; phone = one column as before
+            Box(Modifier.sxFullWidth()) { EmergencyCards(d.emergencies, role = "staff") }
+            Box(Modifier.sxFullWidth()) { TrialBanner(TrialPlace.HOME) }   // [2026-12-03] "You are using the 7-day trial" + calls left
             // [2026-11-22] Emergency / needs-attention staff leave: first thing on the principal's Today
-            if (d.urgentStaffLeaves.isNotEmpty()) UrgentStaffLeaveCard(d.urgentStaffLeaves) { onNavigate(TodayDestination.StaffLeaveApprovals) }
+            if (d.urgentStaffLeaves.isNotEmpty()) Box(Modifier.sxFullWidth()) { UrgentStaffLeaveCard(d.urgentStaffLeaves) { onNavigate(TodayDestination.StaffLeaveApprovals) } }
             // [2026-11-25] Timetable: who is in class now, who is late, classes that need a teacher
-            PrincipalLiveCard()
-            FeeTodayCard()   // [2026-12-03] fees collected / pending / today (only when the school uses the fee module)
+            Box { PrincipalLiveCard() }
+            Box { FeeTodayCard() }   // [2026-12-03] fees collected / pending / today (only when the school uses the fee module)
             // Today at school
             Column(Modifier.fillMaxWidth().sxCard(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -534,11 +534,11 @@ private fun TeacherTodayContent(d: TeacherToday, loading: Boolean, refresh: () -
         TodayHeader(d.date, d.greeting, d.name, d.roleLabel.orEmpty()) {
             HeaderButtons(unread = d.unreadFromManagement > 0, onNavigate = onNavigate)
         }
-        Column(Modifier.offset(y = (-40).dp).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(22.dp)) {
-            EmergencyCards(d.emergencies, role = "staff")
-            TrialBanner(TrialPlace.HOME)   // [2026-12-03] "You are using the 7-day trial" + calls left
+        SXCardColumns(Modifier.offset(y = (-40).dp).padding(horizontal = 16.dp)) {   // [2026-12-13] tablet / wide: the same cards in the same order, two side by side; phone = one column as before
+            Box(Modifier.sxFullWidth()) { EmergencyCards(d.emergencies, role = "staff") }
+            Box(Modifier.sxFullWidth()) { TrialBanner(TrialPlace.HOME) }   // [2026-12-03] "You are using the 7-day trial" + calls left
             // [2026-11-25] Class to go to now + "I'm in class" + swap requests (replaces the old now / next text)
-            TeacherTimetableCard()
+            Box { TeacherTimetableCard() }
             Column(Modifier.fillMaxWidth().sxCard(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row {
                     QuickTile("Attendance", Icons.Filled.TaskAlt, Modifier.weight(1f)) { onNavigate(TodayDestination.TakeAttendance) }
@@ -550,6 +550,7 @@ private fun TeacherTodayContent(d: TeacherToday, loading: Boolean, refresh: () -
 
             // Biometric attendance (punch) [2026-11-21: labelled, shows punch-out too]
             val punchedIn = d.punch?.punchedInAt
+            Column(verticalArrangement = Arrangement.spacedBy(22.dp)) {   // title + card stay together in one column
             SectionTitle("Biometric attendance")
             Row(Modifier.fillMaxWidth().sxCard(12.dp).clickable { onNavigate(TodayDestination.Punch) }, verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(if (punchedIn != null) SX.greenBg else SX.amberBg), contentAlignment = Alignment.Center) {
@@ -570,6 +571,7 @@ private fun TeacherTodayContent(d: TeacherToday, loading: Boolean, refresh: () -
                     }
                 }
                 if (punchedIn != null) SXTag("Present", SX.green, SX.greenBg) else Icon(Icons.Filled.ChevronRight, null, tint = SX.muted)
+            }
             }
 
             // Timeline
@@ -648,9 +650,9 @@ fun ParentTodayScreen(model: ParentTodayModel, onNavigate: (TodayDestination) ->
         TodayHeader(d.date, d.greeting, "", "") {
             HeaderButtons(unread = d.fromSchool.unread > 0, onNavigate = onNavigate)
         }
-        Column(Modifier.offset(y = (-48).dp).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(22.dp)) {
+        SXCardColumns(Modifier.offset(y = (-48).dp).padding(horizontal = 16.dp)) {   // [2026-12-13] tablet / wide: the same cards in the same order, two side by side; phone = one column as before
             // Child chips
-            if (d.children.size > 1) LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (d.children.size > 1) LazyRow(Modifier.sxFullWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {   // the child switcher goes across both columns
                 items(d.children, key = { it.id }) { c ->
                     val on = c.id == d.child.id
                     Row(
@@ -668,12 +670,12 @@ fun ParentTodayScreen(model: ParentTodayModel, onNavigate: (TodayDestination) ->
                 }
             }
 
-            EmergencyCards(d.emergencies, role = "parent")
+            Box(Modifier.sxFullWidth()) { EmergencyCards(d.emergencies, role = "parent") }
 
             // [2026-11-25] Timetable of the child's class (now / next, substitutes)
             val ttSection = com.schoolx.schoolxmessenger.core.service.SessionManager.userDetails?.childDetails
                 ?.firstOrNull { it.studentId == d.child.id }?.sectionId
-            if (!ttSection.isNullOrEmpty()) StudentTimetableCard(ttSection, d.child.name)
+            if (!ttSection.isNullOrEmpty()) Box { StudentTimetableCard(ttSection, d.child.name) }
 
             // Attendance today
             val a = d.attendanceToday

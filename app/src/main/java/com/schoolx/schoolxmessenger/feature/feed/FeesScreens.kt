@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -78,11 +79,11 @@ fun ParentFeesScreen(onBack: () -> Unit) {
             d == null -> androidx.compose.foundation.layout.Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = SX.indigo) }
             !d.enabled -> SXEmptyState(Icons.Filled.CurrencyRupee, "Fees are not in the app yet", "Your school does not show fees in the app. Please ask the school office.")
             d.terms.isNullOrEmpty() -> SXEmptyState(Icons.Filled.CurrencyRupee, "No fees yet", "When the school sets this year’s fees, each term and its due date shows here.")
-            else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                item { FeeSummary(d) }
+            else -> SXCardGrid {  // [2026-12-13] tablet / wide: the same cards two side by side; phone = one column as before
+                item(span = SXFullSpan) { FeeSummary(d) }
                 items(d.terms.orEmpty(), key = { it.id }) { FeeTermCard(it) }
                 if (!d.receipts.isNullOrEmpty()) {
-                    item { Text("Receipts", style = SX.headline, modifier = Modifier.padding(top = 6.dp)) }
+                    item(span = SXFullSpan) { Text("Receipts", style = SX.headline, modifier = Modifier.padding(top = 6.dp)) }
                     items(d.receipts.orEmpty(), key = { it.id }) { r ->
                         Row(Modifier.fillMaxWidth().sxCard(14.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
@@ -93,7 +94,7 @@ fun ParentFeesScreen(onBack: () -> Unit) {
                         }
                     }
                 }
-                item { Text("Pay at the school office. Your receipt shows here as soon as the office enters it.", style = SX.caption, modifier = Modifier.padding(top = 4.dp, bottom = 12.dp)) }
+                item(span = SXFullSpan) { Text("Pay at the school office. Your receipt shows here as soon as the office enters it.", style = SX.caption, modifier = Modifier.padding(top = 4.dp, bottom = 12.dp)) }
             }
         }
     }
@@ -256,8 +257,8 @@ fun FeeReportScreen(onBack: () -> Unit) {
         when {
             d == null && error != null -> SAError(error!!) { reload++ }
             d == null -> androidx.compose.foundation.layout.Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = SX.indigo) }
-            else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                item {
+            else -> SXCardGrid {  // [2026-12-13] tablet / wide: the same cards two side by side; phone = one column as before
+                item(span = SXFullSpan) {
                     Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         SXChip("This year", period == "year") { period = "year" }
                         SXChip("This month", period == "month") { period = "month" }
@@ -266,7 +267,7 @@ fun FeeReportScreen(onBack: () -> Unit) {
                         if (yearId != null) SXChip("Back to this year", false) { yearId = null }
                     }
                 }
-                item {
+                item(span = SXFullSpan) {
                     Column(Modifier.fillMaxWidth().sxCard(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text("${SAFmt.fmt(d.from, "d MMM yyyy")} – ${SAFmt.fmt(d.to, "d MMM yyyy")}", style = SX.caption)
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -277,7 +278,7 @@ fun FeeReportScreen(onBack: () -> Unit) {
                             (if (d.scholarshipPending > 0) " · scholarships to come ${rupees(d.scholarshipPending)}" else ""), style = SX.caption)
                     }
                 }
-                item {
+                item(span = SXFullSpan) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         SXChip("Class-wise", tab == "classes") { tab = "classes" }
                         SXChip("Fee type", tab == "heads") { tab = "heads" }
@@ -287,7 +288,7 @@ fun FeeReportScreen(onBack: () -> Unit) {
                 when (tab) {
                     "classes", "heads" -> {
                         val rows = if (tab == "classes") d.classes.orEmpty() else d.heads.orEmpty()
-                        if (rows.isEmpty()) item { SXEmptyState(Icons.Filled.CurrencyRupee, "Nothing here", "No fees for this year yet.") }
+                        if (rows.isEmpty()) item(span = SXFullSpan) { SXEmptyState(Icons.Filled.CurrencyRupee, "Nothing here", "No fees for this year yet.") }
                         items(rows, key = { (it.standardId ?: it.headId ?: it.name) }) { r ->
                             Column(Modifier.fillMaxWidth().sxCard(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -310,8 +311,8 @@ fun FeeReportScreen(onBack: () -> Unit) {
                     }
                     else -> {
                         val kids = d.children.orEmpty()
-                        if (kids.isEmpty()) item { SXEmptyState(Icons.Filled.CurrencyRupee, "Nobody owes", "Every family has paid for this year.") }
-                        else if (d.currentYear) item {
+                        if (kids.isEmpty()) item(span = SXFullSpan) { SXEmptyState(Icons.Filled.CurrencyRupee, "Nobody owes", "Every family has paid for this year.") }
+                        else if (d.currentYear) item(span = SXFullSpan) {
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 SXPrimaryButton("Remind all ${kids.size} families", Modifier.fillMaxWidth()) { remind = "${kids.size} families who owe" to mapOf("student_ids" to kids.map { it.id }) }
                                 // [2026-12-03] every class teacher gets their class's list

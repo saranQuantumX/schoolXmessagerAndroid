@@ -8,6 +8,9 @@ package com.schoolx.schoolxmessenger.feature.feed
 // class average, fees term by term, behaviour notes (teachers add good notes or concerns), homework, details.
 // Grade-system schools see grades only. API: /erp/s360/* (backend s360.erp.ts). Same as iOS SXStudent360.swift.
 
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.runtime.key
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -205,21 +208,38 @@ fun Student360Screen(onBack: () -> Unit) {
             if (sectionId == null) sectionId = (c?.sections?.firstOrNull { it.mine } ?: c?.sections?.firstOrNull())?.sectionId
         } catch (e: Exception) { error = e.message }
     }
-    BackHandler(enabled = openKid != null) { openKid = null }
-    val kid = openKid
-    if (kid != null) { S360StudentScreen(kid.first, kid.second, classes?.manager == true, classes?.categories.orEmpty()) { openKid = null }; return }
-    val c = classes
+    // [2026-12-13] tablet / wide (SXSplit): the class on the left, the chosen student on the right; phone unchanged
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val w = maxWidth
+        val kid = openKid
+        if (w >= SXSplit.minWidth) {
+            // another class on the left clears the student on the right
+            SXSplitPane(w, list = { S360ClassColumn(classes, error, sectionId, kid?.first, onBack, { reload++ }, { sectionId = it; openKid = null }) { id, name -> openKid = id to name } }) {
+                if (kid != null) key(kid.first) { S360StudentScreen(kid.first, kid.second, classes?.manager == true, classes?.categories.orEmpty(), onBack = null) }
+                else SXSplitPlaceholder(Icons.Filled.Person, "Choose a student", "Tap a student on the left to see their full record here.")
+            }
+        } else {
+            BackHandler(enabled = kid != null) { openKid = null }
+            if (kid != null) S360StudentScreen(kid.first, kid.second, classes?.manager == true, classes?.categories.orEmpty()) { openKid = null }
+            else S360ClassColumn(classes, error, sectionId, null, onBack, { reload++ }, { sectionId = it }) { id, name -> openKid = id to name }
+        }
+    }
+}
+
+/** The class screen: the whole phone screen, or the left side on a tablet (selected = highlighted student). */
+@Composable
+private fun S360ClassColumn(c: S360Classes?, error: String?, sectionId: String?, selected: String?, onBack: () -> Unit, onRetry: () -> Unit, onPick: (String) -> Unit, onOpen: (String, String) -> Unit) {
     val sec = c?.sections?.firstOrNull { it.sectionId == sectionId }
     SAScaffold("Student 360", sec?.let { "Class ${it.name}" + (it.classTeacher?.let { t -> " · $t" } ?: "") } ?: (if (c?.manager == true) "Every class" else "My class"), onBack) {
         when {
-            c == null && error != null -> SAError(error!!) { reload++ }
+            c == null && error != null -> SAError(error, onRetry)
             c == null -> Loading()
             c.sections.isEmpty() -> Column(Modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("No class yet", style = SX.headline)
                 Spacer(Modifier.height(6.dp))
                 Text("Student 360 shows the class you are class teacher of. Ask the principal to set you as class teacher (web → Classes).", style = SX.caption, textAlign = TextAlign.Center)
             }
-            else -> S360ClassView(c, sectionId, onPick = { sectionId = it }, onOpen = { id, name -> openKid = id to name })
+            else -> S360ClassView(c, sectionId, selected, onPick = onPick, onOpen = onOpen)
         }
     }
 }
@@ -227,7 +247,7 @@ fun Student360Screen(onBack: () -> Unit) {
 // MARK: - Class (analytics view)
 
 @Composable
-private fun S360ClassView(c: S360Classes, sectionId: String?, onPick: (String) -> Unit, onOpen: (String, String) -> Unit) {
+private fun S360ClassView(c: S360Classes, sectionId: String?, selected: String?, onPick: (String) -> Unit, onOpen: (String, String) -> Unit) {
     var data by remember(sectionId) { mutableStateOf<S360Section?>(null) }
     var error by remember(sectionId) { mutableStateOf<String?>(null) }
     var reload by remember { mutableStateOf(0) }
@@ -344,7 +364,7 @@ private fun S360ClassView(c: S360Classes, sectionId: String?, onPick: (String) -
         }
         list = when (sort) { "rank" -> list.sortedBy { it.rank ?: 9999 }; "att" -> list.sortedBy { it.attendancePct ?: 101.0 }; else -> list }
         if (list.isEmpty()) item { Text("No student here.", style = SX.caption, modifier = Modifier.padding(8.dp)) }
-        items(list, key = { it.id }) { k -> KidRow(k, grades, d.feesEnabled) { onOpen(k.id, k.name) } }
+        items(list, key = { it.id }) { k -> KidRow(k, grades, d.feesEnabled, k.id == selected) { onOpen(k.id, k.name) } }
     }
 }
 
@@ -366,9 +386,11 @@ private fun HeroStat(label: String, value: String, modifier: Modifier) {
 }
 
 @Composable
-private fun KidRow(k: S360Section.Kid, grades: Boolean, fees: Boolean, onClick: () -> Unit) {
+private fun KidRow(k: S360Section.Kid, grades: Boolean, fees: Boolean, on: Boolean, onClick: () -> Unit) {
     val tone = when { k.flags.size >= 2 -> SX.red; k.flags.isNotEmpty() -> SX.amber; else -> SX.green }
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color.White).clickable(onClick = onClick).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(if (on) SX.tint else Color.White)
+        .border(1.5.dp, if (on) SX.indigo.copy(alpha = 0.45f) else Color.Transparent, RoundedCornerShape(18.dp))
+        .clickable(onClick = onClick).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
         Avatar(k.name, tone)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -394,7 +416,7 @@ private fun KidRow(k: S360Section.Kid, grades: Boolean, fees: Boolean, onClick: 
 // MARK: - One child
 
 @Composable
-private fun S360StudentScreen(id: String, name: String, manager: Boolean, categories: List<String>, onBack: () -> Unit) {
+private fun S360StudentScreen(id: String, name: String, manager: Boolean, categories: List<String>, onBack: (() -> Unit)?) {
     var data by remember { mutableStateOf<S360Student?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var reload by remember { mutableStateOf(0) }
