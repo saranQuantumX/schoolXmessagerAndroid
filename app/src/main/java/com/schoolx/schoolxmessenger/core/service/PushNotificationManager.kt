@@ -160,9 +160,16 @@ object PushNotificationManager {
 
     /** Called from SessionManager.logout before the tokens are cleared. */
     fun unregisterOnLogout(accessToken: String?, refreshToken: String?) {
-        if (accessToken.isNullOrEmpty() || !::appContext.isInitialized) return
-        val body = JSONObject()
-        prefs().getString(KEY_TOKEN, null)?.let { body.put("device_token", it) }
+        if (!::appContext.isInitialized) return
+        val token = prefs().getString(KEY_TOKEN, null)
+        // [2026-12-13] after sign-out: no notifications for the old account. The server deletes this phone's tokens
+        // (device_token + secure_id); the Firebase token is deleted too, so even a sign-out without network stops
+        // them (the next sign-in gets a new token, which is sent to the new account).
+        runCatching { FirebaseMessaging.getInstance().deleteToken() }
+        prefs().edit().remove(KEY_TOKEN).apply()
+        if (accessToken.isNullOrEmpty()) return
+        val body = JSONObject().put("secure_id", SessionManager.secureId)
+        token?.let { body.put("device_token", it) }
         refreshToken?.let { body.put("refreshToken", it) }
         post("auth/logout", body, accessToken)
     }
