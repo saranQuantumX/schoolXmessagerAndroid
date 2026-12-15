@@ -607,6 +607,7 @@ fun SentHistoryScreen(model: SentHistoryModel, canSeeWholeSchool: Boolean, locke
     // lockedType: [2026-11-21] one kind only (school-side menu, e.g. Notice Board): no type chips
     var report by remember { mutableStateOf<FeedPost?>(null) }
     var calls by remember { mutableStateOf<FeedPost?>(null) }   // [2026-11-29] Who answered the call
+    var appCalls by remember { mutableStateOf<FeedPost?>(null) }   // [2026-12-16] the app call (ringing phones)
     var confirmCancel by remember { mutableStateOf<FeedPost?>(null) }
     val actions = remember { PostActionState() }   // [2026-12-16] edit / forward / share / delete
     val filters = listOf("all" to "All", "message" to "Text", "voice" to "Voice", "notice" to "Notice", "homework" to "Homework", "files" to "Files", "event" to "Event", "scheduled" to "Scheduled")
@@ -627,7 +628,7 @@ fun SentHistoryScreen(model: SentHistoryModel, canSeeWholeSchool: Boolean, locke
                     }
                     items(model.items, key = { it.id }) { post ->
                         if (post.id == model.items.lastOrNull()?.id && model.nextCursor != null) LaunchedEffect("more-${post.id}") { model.load(reset = false) }
-                        SentCard(post, showSender = model.wholeSchool, onRemind = { model.remind(post) }, onWhoRead = { report = post }, onCancel = { confirmCancel = post }, onCalls = { calls = post }, actions = actions)
+                        SentCard(post, showSender = model.wholeSchool, onRemind = { model.remind(post) }, onWhoRead = { report = post }, onCancel = { confirmCancel = post }, onCalls = { calls = post }, actions = actions, onAppCalls = { appCalls = post })
                     }
                     if (model.isLoading && model.items.isEmpty()) item { Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() } }
                 }
@@ -640,6 +641,7 @@ fun SentHistoryScreen(model: SentHistoryModel, canSeeWholeSchool: Boolean, locke
 
     report?.let { WhoReadSheet(it) { report = null } }
     calls?.let { CallStatusSheet(it) { calls = null } }
+    appCalls?.let { AppCallsSheet(it) { appCalls = null } }
     confirmCancel?.let { p ->
         AlertDialog(
             onDismissRequest = { confirmCancel = null },
@@ -653,7 +655,7 @@ fun SentHistoryScreen(model: SentHistoryModel, canSeeWholeSchool: Boolean, locke
 }
 
 @Composable
-private fun SentCard(post: FeedPost, showSender: Boolean, onRemind: () -> Unit, onWhoRead: () -> Unit, onCancel: () -> Unit, onCalls: () -> Unit = {}, actions: PostActionState? = null) {
+private fun SentCard(post: FeedPost, showSender: Boolean, onRemind: () -> Unit, onWhoRead: () -> Unit, onCancel: () -> Unit, onCalls: () -> Unit = {}, actions: PostActionState? = null, onAppCalls: () -> Unit = {}) {
     val total = maxOf(post.recipientCount ?: 0, 0)
     val seen = post.readCount ?: 0
     val scheduled = post.status == "scheduled"
@@ -691,6 +693,9 @@ private fun SentCard(post: FeedPost, showSender: Boolean, onRemind: () -> Unit, 
             SXSecondaryButton("Who read it", Modifier.fillMaxWidth(), icon = Icons.Filled.Visibility, filled = true, onClick = onWhoRead)
             // [2026-11-29] a voice message also rings parents' phones
             if (post.kind == SXPostKind.VOICE) SXSecondaryButton("Who answered the call", Modifier.fillMaxWidth(), icon = Icons.Filled.Phone, filled = false, onClick = onCalls)
+            // [2026-12-16] the app call (phones that ring like a WhatsApp call): how many answered
+            val rung = post.callRung ?: 0
+            if (post.kind == SXPostKind.VOICE && rung > 0) SXSecondaryButton("App call: ${post.callAnswered ?: 0} of $rung answered", Modifier.fillMaxWidth(), icon = Icons.Filled.Phone, filled = false, onClick = onAppCalls)
         }
     }
 }

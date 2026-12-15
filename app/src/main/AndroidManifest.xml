@@ -4,6 +4,9 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- [2026-12-16] voice messages ring like a call: the call screen over the lock screen, and vibration -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
@@ -166,6 +169,19 @@
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_color"
             android:resource="@color/notification_accent" />
+        <!-- [2026-12-16] voice message call screen (shows over the lock screen) and its Decline / missed receiver -->
+        <activity
+            android:name=".feature.feed.VoiceCallActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTop"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:taskAffinity="com.schoolx.schoolxmessenger.call"
+            android:screenOrientation="portrait" />
+        <receiver
+            android:name=".core.service.SXCallActionReceiver"
+            android:exported="false" />
         <service
             android:name=".core.service.SchoolXMessagingService"
             android:exported="false">

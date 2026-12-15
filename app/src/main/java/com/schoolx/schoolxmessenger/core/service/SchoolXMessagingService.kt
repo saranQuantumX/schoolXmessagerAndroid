@@ -25,6 +25,8 @@ class SchoolXMessagingService : FirebaseMessagingService() {
     }
 
     override fun onMessageReceived(message: RemoteMessage) {
+        // [2026-12-16] a voice message that rings like a call (SXVoiceCalls): no normal notification for it
+        if (message.data["type"] == "voice_call") { SXVoiceCalls.incoming(this, message.data); return }
         // [2026-11-26] Debug builds: every push that reaches the app (Logcat filter "SchoolXPush")
         if (com.schoolx.schoolxmessenger.BuildConfig.DEBUG) android.util.Log.d("SchoolXPush", "Push received (app open): title=${message.notification?.title ?: message.data["title"]} data=${message.data}")
         // [2026-11-21] Let open screens refresh (e.g. the parent's Today card after an absent alert)

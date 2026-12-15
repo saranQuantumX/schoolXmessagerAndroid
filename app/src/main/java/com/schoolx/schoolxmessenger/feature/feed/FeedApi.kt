@@ -44,7 +44,9 @@ data class FeedPost(
     val isRead: Boolean? = null, val acked: Boolean? = null,
     val recipientCount: Int? = null, val readCount: Int? = null, val ackCount: Int? = null, val mine: Boolean? = null,
     // [2026-12-16] changed by the sender after it went out / a forward of another message
-    val editedAt: String? = null, val forwarded: Boolean? = null
+    val editedAt: String? = null, val forwarded: Boolean? = null,
+    // [2026-12-16] voice message rung as an app call (iPhone and Android): how many rang / answered
+    val callRung: Int? = null, val callAnswered: Int? = null
 ) {
     val kind: SXPostKind get() = SXPostKind.from(type)
 }
@@ -77,12 +79,18 @@ data class FeedTemplate(val id: String = "", val type: String = "", val label: S
 data class RecipientRow(
     val kind: String = "", val id: String = "", val name: String = "",
     @SerializedName("class") val className: String? = null,
-    val roll: String? = null, val parent: String? = null, val phone: String? = null, val readAt: String? = null, val ackedAt: String? = null
+    val roll: String? = null, val parent: String? = null, val phone: String? = null, val readAt: String? = null, val ackedAt: String? = null,
+    val call: AppCall? = null   // [2026-12-16] the parent's / staff member's app call for a voice message
 )
+/** [2026-12-16] one app call (same as iPhone): completed, answered, declined, busy, missed, no_answer, ringing, sent, failed, skipped */
+data class AppCall(val status: String = "", val listenedSec: Int? = null, val voiceSec: Int? = null, val at: String? = null, val reason: String? = null)
+data class AppCallSummary(val rung: Int = 0, val answered: Int = 0, val heardFull: Int = 0, val declined: Int = 0, val missed: Int = 0,
+                          val failed: Int = 0, val quietHours: Int = 0, val avgListenedSec: Int = 0, val ringing: Int = 0)
 data class RecipientReport(
     val total: Int = 0, val read: Int = 0, val unread: Int = 0, val acked: Int = 0, val items: List<RecipientRow> = emptyList(),
     // [2026-11-21] principal / office only: staff are listed too, with a students / staff split
-    val canSeeStaff: Boolean = false, val breakdown: Breakdown? = null
+    val canSeeStaff: Boolean = false, val breakdown: Breakdown? = null,
+    val appCalls: AppCallSummary? = null   // [2026-12-16] voice messages only
 ) {
     data class Group(val total: Int = 0, val read: Int = 0)
     data class Breakdown(val students: Group = Group(), val staff: Group = Group())

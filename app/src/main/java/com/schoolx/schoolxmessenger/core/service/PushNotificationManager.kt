@@ -58,6 +58,8 @@ object PushNotificationManager {
     fun init(context: Context) {
         appContext = context.applicationContext
         createChannels()
+        SXVoiceCalls.createChannel(appContext)      // [2026-12-16] voice message calls
+        SXVoiceCalls.flushPending(appContext)       // call reports kept while offline
         if (BuildConfig.FIREBASE_APP_ID.isBlank() || BuildConfig.FIREBASE_PROJECT_ID.isBlank()) {
             Log.i(TAG, "Firebase config not set (SCHOOLX_FIREBASE_* in gradle.properties): push disabled")
             return
@@ -106,8 +108,27 @@ object PushNotificationManager {
             // Shown once by the system; the token is uploaded either way, delivery starts when allowed.
             ActivityCompat.requestPermissions(activity, arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQUEST_CODE_NOTIFICATIONS)
         }
+        askFullScreenOnce(activity)
         if (!firebaseReady) return
         FirebaseMessaging.getInstance().token.addOnSuccessListener { token -> uploadToken(token) }
+    }
+
+    /** [2026-12-16] Android 14+: showing the call screen over the lock screen needs the user's OK for this app.
+     *  Asked once (after notifications are allowed); without it the call still rings as a notification. */
+    private fun askFullScreenOnce(activity: Activity) {
+        if (Build.VERSION.SDK_INT < 34) return
+        val nm = activity.getSystemService(NotificationManager::class.java) ?: return
+        if (nm.canUseFullScreenIntent() || prefs().getBoolean("askedFullScreen", false)) return
+        if (ContextCompat.checkSelfPermission(activity, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
+        prefs().edit().putBoolean("askedFullScreen", true).apply()
+        android.app.AlertDialog.Builder(activity)
+            .setTitle("Let voice messages ring")
+            .setMessage("Voice messages from school can ring like a phone call, also when the phone is locked. Turn on “Allow full screen notifications” on the next screen.")
+            .setPositiveButton("Open settings") { _, _ ->
+                runCatching { activity.startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, android.net.Uri.parse("package:" + activity.packageName))) }
+            }
+            .setNegativeButton("Not now", null)
+            .show()
     }
 
     /** [2026-11-26] once per app run */
@@ -156,6 +177,8 @@ object PushNotificationManager {
             .put("secure_id", SessionManager.secureId)
             .put("device_info", "${Build.MANUFACTURER} ${Build.MODEL} Android ${Build.VERSION.RELEASE}")
         post("auth/device-token", body, accessToken)
+        // [2026-12-16] and the call token, so voice messages ring this phone like a call
+        SXVoiceCalls.uploadCallToken(token)
     }
 
     /** Called from SessionManager.logout before the tokens are cleared. */
@@ -167,9 +190,10 @@ object PushNotificationManager {
         // them (the next sign-in gets a new token, which is sent to the new account).
         runCatching { FirebaseMessaging.getInstance().deleteToken() }
         prefs().edit().remove(KEY_TOKEN).apply()
+        SXVoiceCalls.signedOut(appContext)   // [2026-12-16] no ring left going for the old account
         if (accessToken.isNullOrEmpty()) return
         val body = JSONObject().put("secure_id", SessionManager.secureId)
-        token?.let { body.put("device_token", it) }
+        token?.let { body.put("device_token", it); body.put("voip_token", "call:$it") }
         refreshToken?.let { body.put("refreshToken", it) }
         post("auth/logout", body, accessToken)
     }
