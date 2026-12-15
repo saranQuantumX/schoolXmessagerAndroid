@@ -199,6 +199,25 @@ class ComposeModel : ViewModel() {
     private var previewJob: Job? = null
     private var started = false
 
+    /** [2026-12-16] forwarding a message: its id (the content is the original's; only the recipients are chosen) */
+    var forwardOf by mutableStateOf<String?>(null)
+        private set
+
+    /** [2026-12-16] Forward: the original's content, no draft read or written */
+    fun initForward(context: Context, post: FeedPost) {
+        if (started) return
+        started = true
+        schoolId = FeedSession.schoolId
+        forwardOf = post.id
+        kind = post.kind
+        title = post.title
+        bodyText = post.body.orEmpty()
+        voiceUrl = post.voiceUrl
+        voiceDuration = post.voiceDuration ?: 0
+        subjectId = post.payload?.subjectId
+        loadOptions()
+    }
+
     fun init(context: Context, startKind: SXPostKind) {
         if (started) return
         started = true
@@ -263,6 +282,7 @@ class ComposeModel : ViewModel() {
     // Draft: title + text only, per kind
     private fun draftKey() = "draft.${kind.raw}"
     fun saveDraft() {
+        if (forwardOf != null) return   // [2026-12-16] a forward never touches the draft
         prefs?.edit()?.putString(draftKey() + ".title", title)?.putString(draftKey() + ".body", bodyText)?.apply()
         draftSaved = title.isNotBlank() || bodyText.isNotBlank()
     }
@@ -321,6 +341,13 @@ class ComposeModel : ViewModel() {
 
     fun send(onDone: (PublishResult) -> Unit) = viewModelScope.launch {
         isSending = true
+        // [2026-12-16] forward: the server copies the original's content; only the recipients go from here
+        forwardOf?.let { fid ->
+            try { onDone(FeedApi.forwardPost(fid, schoolId, audienceMap())) }
+            catch (e: Exception) { sendError = e.message ?: "Please check your connection and try again." }
+            finally { isSending = false }
+            return@launch
+        }
         // [2026-11-25] Upload the picked files now (one after another, with progress). If one stops, the ones
         // already uploaded are kept and Send again continues with the rest.
         val files = if (kind != SXPostKind.MESSAGE && kind != SXPostKind.VOICE && !uploads.isEmpty) {
@@ -878,7 +905,8 @@ private fun ReviewSheet(model: ComposeModel, onEdit: () -> Unit, onSent: (Publis
             if (model.kind != SXPostKind.MESSAGE && model.kind != SXPostKind.VOICE) SXPendingFilesView(model.uploads, editable = false)
         }
         reviewRow(Icons.Filled.Group, who.ifEmpty { "Recipients" }, p?.summary) { TextButton(onClick = onEdit) { Text("Edit", color = SX.indigo) } }
-        reviewRow(Icons.Filled.Schedule, "When", if (model.scheduleLater) SimpleDateFormat("EEE d MMM, h:mm a", Locale.getDefault()).format(model.scheduledAt) else "Right now") {
+        // [2026-12-16] a forward goes now (no schedule)
+        if (model.forwardOf == null) reviewRow(Icons.Filled.Schedule, "When", if (model.scheduleLater) SimpleDateFormat("EEE d MMM, h:mm a", Locale.getDefault()).format(model.scheduledAt) else "Right now") {
             Row(Modifier.clip(RoundedCornerShape(10.dp)).background(SX.canvas).padding(3.dp)) {
                 listOf(false to "Now", true to "Schedule").forEach { (v, label) ->
                     Text(label, style = SX.captionBold.copy(color = if (model.scheduleLater == v) SX.indigo else SX.muted),

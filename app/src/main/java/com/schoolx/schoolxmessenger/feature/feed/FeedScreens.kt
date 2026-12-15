@@ -175,6 +175,8 @@ fun InboxScreen(model: InboxModel, showsHeader: Boolean = true, lockedTitle: Str
     var selectedId by remember { mutableStateOf<String?>(null) }
     val current = model.items.firstOrNull { it.id == selectedId } ?: model.items.firstOrNull()
     val openFile: (String) -> Unit = { url -> if (!openAttachment(context, url)) model.errorMessage = "This file couldn't be opened." }
+    val actions = remember { PostActionState() }   // [2026-12-16] edit / forward / share / delete
+    val isStaff = model.audience == InboxAudience.STAFF
 
     BoxWithConstraints(Modifier.fillMaxSize().background(SX.canvas)) {
     val split = maxWidth >= 840.dp
@@ -214,7 +216,7 @@ fun InboxScreen(model: InboxModel, showsHeader: Boolean = true, lockedTitle: Str
                     LaunchedEffect(current.id) { model.markRead(current) }
                     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Box(Modifier.widthIn(max = 760.dp)) {
-                            InboxCard(current, onAcknowledge = { model.acknowledge(current) }, onOpen = openFile, fullText = true)
+                            InboxCard(current, onAcknowledge = { model.acknowledge(current) }, onOpen = openFile, fullText = true, actions = actions, isStaff = isStaff)
                         }
                     }
                 } else Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -229,14 +231,17 @@ fun InboxScreen(model: InboxModel, showsHeader: Boolean = true, lockedTitle: Str
                 items(model.items, key = { it.id }) { post ->
                     LaunchedEffect(post.id) { model.markRead(post) }
                     if (post.id == model.items.lastOrNull()?.id && model.nextCursor != null) LaunchedEffect("more-${post.id}") { model.load(reset = false) }
-                    InboxCard(post, onAcknowledge = { model.acknowledge(post) }, onOpen = openFile)
+                    InboxCard(post, onAcknowledge = { model.acknowledge(post) }, onOpen = openFile, actions = actions, isStaff = isStaff)
                 }
                 if (model.isLoading && model.items.isEmpty()) item { Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() } }
             }
         }
         }
     }
+    actions.toast?.let { SXToast(it, Modifier.align(Alignment.BottomCenter).padding(bottom = 24.dp)) }
     }
+    // [2026-12-16] after an edit the list is read again; a deleted message leaves the list
+    PostActionsHost(actions, onEdited = { model.load() }, onDeleted = { id -> model.items.removeAll { it.id == id } })
     model.errorMessage?.let { ErrorDialog(it) { model.errorMessage = null } }
 }
 
@@ -284,7 +289,9 @@ private fun InboxFilterBar(model: InboxModel, children: List<com.schoolx.schoolx
 }
 
 @Composable
-fun InboxCard(post: FeedPost, onAcknowledge: () -> Unit, onOpen: (String) -> Unit, fullText: Boolean = false) {
+fun InboxCard(post: FeedPost, onAcknowledge: () -> Unit, onOpen: (String) -> Unit, fullText: Boolean = false,
+              actions: PostActionState? = null, isStaff: Boolean = false) {
+    // actions: [2026-12-16] the "⋮" menu (edit / forward / share / delete); null = no menu
     // fullText: [2026-12-13] true in the tablet detail pane (the whole message, not 4 lines)
     var expanded by remember { mutableStateOf(false) }
     val emergency = post.isEmergency == true
@@ -301,10 +308,11 @@ fun InboxCard(post: FeedPost, onAcknowledge: () -> Unit, onOpen: (String) -> Uni
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Text(listOfNotNull(post.senderName, post.senderRole).filter { it.isNotEmpty() }.joinToString(" · "), style = SX.captionBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(SXDate.short(post.sentAt), style = SX.caption)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { Text(SXDate.short(post.sentAt), style = SX.caption); PostMarks(post) }
             }
             if (post.isRead != true) { Box(Modifier.size(8.dp).clip(CircleShape).background(SX.indigo)); Spacer(Modifier.width(8.dp)) }
             if (emergency) SXTag("Emergency", SX.red, SX.redBg) else SXTag(post.kind.label, post.kind.fg, post.kind.bg)
+            actions?.let { PostMenu(post, isStaff, it) }
         }
         Text(post.title, style = SX.headline)
         KindDetails(post)
@@ -604,6 +612,7 @@ fun SentHistoryScreen(model: SentHistoryModel, canSeeWholeSchool: Boolean, locke
     var report by remember { mutableStateOf<FeedPost?>(null) }
     var calls by remember { mutableStateOf<FeedPost?>(null) }   // [2026-11-29] Who answered the call
     var confirmCancel by remember { mutableStateOf<FeedPost?>(null) }
+    val actions = remember { PostActionState() }   // [2026-12-16] edit / forward / share / delete
     val filters = listOf("all" to "All", "message" to "Text", "voice" to "Voice", "notice" to "Notice", "homework" to "Homework", "files" to "Files", "event" to "Event", "scheduled" to "Scheduled")
     LaunchedEffect(Unit) { if (model.items.isEmpty()) model.load() }
     LaunchedEffect(model.toast) { if (model.toast != null) { delay(2200); model.toast = null } }
@@ -622,14 +631,16 @@ fun SentHistoryScreen(model: SentHistoryModel, canSeeWholeSchool: Boolean, locke
                     }
                     items(model.items, key = { it.id }) { post ->
                         if (post.id == model.items.lastOrNull()?.id && model.nextCursor != null) LaunchedEffect("more-${post.id}") { model.load(reset = false) }
-                        SentCard(post, showSender = model.wholeSchool, onRemind = { model.remind(post) }, onWhoRead = { report = post }, onCancel = { confirmCancel = post }, onCalls = { calls = post })
+                        SentCard(post, showSender = model.wholeSchool, onRemind = { model.remind(post) }, onWhoRead = { report = post }, onCancel = { confirmCancel = post }, onCalls = { calls = post }, actions = actions)
                     }
                     if (model.isLoading && model.items.isEmpty()) item { Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() } }
                 }
             }
         }
-        model.toast?.let { SXToast(it, Modifier.align(Alignment.BottomCenter).padding(bottom = 24.dp)) }
+        (actions.toast ?: model.toast)?.let { SXToast(it, Modifier.align(Alignment.BottomCenter).padding(bottom = 24.dp)) }
     }
+    // [2026-12-16] after an edit the list is read again (counts stay right); a deleted message leaves the list
+    PostActionsHost(actions, onEdited = { model.load() }, onDeleted = { id -> model.items.removeAll { it.id == id } })
 
     report?.let { WhoReadSheet(it) { report = null } }
     calls?.let { CallStatusSheet(it) { calls = null } }
@@ -646,7 +657,7 @@ fun SentHistoryScreen(model: SentHistoryModel, canSeeWholeSchool: Boolean, locke
 }
 
 @Composable
-private fun SentCard(post: FeedPost, showSender: Boolean, onRemind: () -> Unit, onWhoRead: () -> Unit, onCancel: () -> Unit, onCalls: () -> Unit = {}) {
+private fun SentCard(post: FeedPost, showSender: Boolean, onRemind: () -> Unit, onWhoRead: () -> Unit, onCancel: () -> Unit, onCalls: () -> Unit = {}, actions: PostActionState? = null) {
     val total = maxOf(post.recipientCount ?: 0, 0)
     val seen = post.readCount ?: 0
     val scheduled = post.status == "scheduled"
@@ -657,8 +668,10 @@ private fun SentCard(post: FeedPost, showSender: Boolean, onRemind: () -> Unit, 
             if (scheduled) SXTag("Scheduled", SX.amber, SX.amberBg)
             Text(post.audienceSummary.orEmpty(), style = SX.caption, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             Text(SXDate.short(post.sentAt), style = SX.caption)
+            actions?.let { PostMenu(post, isStaff = true, state = it) }
         }
         Text(post.title, style = SX.headline)
+        PostMarks(post)
         if (showSender && !post.senderName.isNullOrEmpty()) Text("by ${post.senderName}", style = SX.caption)
         // [2026-11-21] Show what was sent: message text, voice note and attachments
         if (!post.body.isNullOrEmpty()) Text(post.body, style = SX.body.copy(color = SX.ink.copy(alpha = 0.8f)), maxLines = 3, overflow = TextOverflow.Ellipsis)

@@ -42,7 +42,9 @@ data class FeedPost(
     val isEmergency: Boolean? = null, val senderName: String? = null, val senderRole: String? = null,
     val status: String? = null, val sentAt: String? = null, val scheduledAt: String? = null,
     val isRead: Boolean? = null, val acked: Boolean? = null,
-    val recipientCount: Int? = null, val readCount: Int? = null, val ackCount: Int? = null, val mine: Boolean? = null
+    val recipientCount: Int? = null, val readCount: Int? = null, val ackCount: Int? = null, val mine: Boolean? = null,
+    // [2026-12-16] changed by the sender after it went out / a forward of another message
+    val editedAt: String? = null, val forwarded: Boolean? = null
 ) {
     val kind: SXPostKind get() = SXPostKind.from(type)
 }
@@ -450,6 +452,13 @@ object FeedApi {
 
     suspend fun publish(body: Map<String, Any?>): PublishResult =
         post<PublishResult>("feed/posts", body).firstOrNull() ?: throw FeedApiException("Could not send")
+
+    // [2026-12-16] the sender edits / deletes their message; staff forward one to other classes / people
+    suspend fun editPost(id: String, body: Map<String, Any?>): FeedPost =
+        post<FeedPost>("feed/posts/$id/edit", body).firstOrNull() ?: throw FeedApiException("Could not save")
+    suspend fun deletePost(id: String) { post<JsonObject>("feed/posts/$id/delete") }
+    suspend fun forwardPost(id: String, schoolId: String, audience: Map<String, Any>): PublishResult =
+        post<PublishResult>("feed/posts/$id/forward", mapOf("school_id" to schoolId, "audience" to audience)).firstOrNull() ?: throw FeedApiException("Could not forward")
 
     suspend fun inboxForStudent(studentId: String, type: String, filter: String, cursor: String?): FeedPage =
         get<FeedPage>("feed/inbox", mapOf("student_id" to studentId, "type" to type, "filter" to filter, "cursor" to cursor)).firstOrNull() ?: FeedPage()
