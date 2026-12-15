@@ -1,0 +1,20 @@
+# [2026-12-15] Build output, caches and per-machine files: not source code (Android Studio makes them again)
+build/
+app/build/
+.gradle/
+.kotlin/
+.idea/
+*.iml
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+# release files: upload them to Play, do not keep them in git
+*.apk
+*.aab
+app/release/
+# keys stay with the owner, never in git
+*.jks
+*.keystore
+keystore.properties
+.DS_Store

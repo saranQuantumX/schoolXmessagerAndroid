@@ -14,8 +14,8 @@ android {
         applicationId = "com.schoolx.schoolxmessenger"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3          // [2026-12-05] 3 = first release on the organisation Play account (2 = push notifications on)
-        versionName = "1.0.2"
+        versionCode = 4          // [2026-12-15] 4 = academic year switch, tablet layouts, half-day attendance (3 = first release on the organisation Play account)
+        versionName = "1.0.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
