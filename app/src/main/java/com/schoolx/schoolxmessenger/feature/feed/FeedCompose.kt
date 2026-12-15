@@ -238,8 +238,8 @@ class ComposeModel : ViewModel() {
             val hasTitle = title.isNotBlank()
             if (uploadingCount > 0) return false
             return when (kind) {
-                // [2026-11-21] Voice: title optional (server names it "Voice message").
-                SXPostKind.VOICE -> voiceUrl != null
+                // [2026-12-16] Voice: a title is needed too (parents see it first and on the call screen)
+                SXPostKind.VOICE -> hasTitle && voiceUrl != null
                 SXPostKind.FILES -> hasTitle && !uploads.isEmpty
                 SXPostKind.EVENT -> hasTitle
                 // Text may be left out when a photo / file is attached (e.g. a homework sheet)
@@ -462,7 +462,7 @@ fun ComposeStep(model: ComposeModel, onClose: () -> Unit, onNext: () -> Unit) {
             }
 
             Column(Modifier.fillMaxWidth().sxCard(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(if (model.kind == SXPostKind.VOICE) "Title (optional)" else "Title", style = SX.captionBold)
+                Text("Title", style = SX.captionBold)
                 plainField(model.title, { if (it.length <= 120) model.title = it }, if (model.kind == SXPostKind.VOICE) "e.g. Rain holiday tomorrow" else "e.g. Sports day on Friday", singleLine = true)
                 if (model.kind != SXPostKind.VOICE) {
                     Row { Text(if (model.kind == SXPostKind.FILES) "Note (optional)" else "Message", style = SX.captionBold, modifier = Modifier.weight(1f)); Text("${model.bodyText.length}/1000", style = SX.caption) }

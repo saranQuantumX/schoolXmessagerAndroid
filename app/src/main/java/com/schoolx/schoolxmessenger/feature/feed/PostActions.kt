@@ -64,6 +64,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.animation.animateContentSize
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.delay
@@ -96,6 +98,25 @@ fun PostMenu(post: FeedPost, isStaff: Boolean, state: PostActionState) {
             DropdownMenuItem(text = { Text("Share") }, leadingIcon = { Icon(Icons.Filled.Share, null) }, onClick = { open = false; sharePost(context, post) })
             if (mine) DropdownMenuItem(text = { Text("Delete", color = SX.red) }, leadingIcon = { Icon(Icons.Filled.Delete, null, tint = SX.red) }, onClick = { open = false; state.deleting = post })
         }
+    }
+}
+
+/** [2026-12-16] A message's title and text: each shows at most [lines] lines; when either is longer, one
+ *  "Show more" opens both and "Show less" folds them again. [full] (tablet reading pane) shows everything. */
+@Composable
+fun FoldingTitleBody(title: String, body: String?, bodyColor: Color = SX.ink.copy(alpha = 0.85f), lines: Int = 2, full: Boolean = false) {
+    var expanded by remember(title, body) { mutableStateOf(false) }
+    // found while folded: the text did not fit (kept while open, when nothing is cut)
+    var titleLong by remember(title) { mutableStateOf(false) }
+    var bodyLong by remember(body) { mutableStateOf(false) }
+    val max = if (full || expanded) Int.MAX_VALUE else lines
+    Column(Modifier.fillMaxWidth().animateContentSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(title, style = SX.headline, maxLines = max, overflow = TextOverflow.Ellipsis,
+            onTextLayout = { if (!expanded && !full) titleLong = it.hasVisualOverflow })
+        if (!body.isNullOrEmpty()) Text(body, style = SX.body.copy(color = bodyColor), maxLines = max, overflow = TextOverflow.Ellipsis,
+            onTextLayout = { if (!expanded && !full) bodyLong = it.hasVisualOverflow })
+        if (!full && (titleLong || bodyLong)) Text(if (expanded) "Show less" else "Show more", style = SX.captionBold.copy(color = SX.indigo),
+            modifier = Modifier.clickable { expanded = !expanded }.padding(vertical = 4.dp))
     }
 }
 
@@ -190,7 +211,7 @@ private fun EditPostDialog(post: FeedPost, onDismiss: () -> Unit, onSaved: () ->
             Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 TextButton(onClick = onDismiss) { Text("Cancel") }
                 Text("Edit message", style = SX.headline, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                TextButton(enabled = !saving && (title.isNotBlank() || post.kind == SXPostKind.VOICE), onClick = {
+                TextButton(enabled = !saving && title.isNotBlank(), onClick = {   // [2026-12-16] voice needs a title too
                     saving = true
                     val b = mutableMapOf<String, Any?>("title" to title.trim(), "body" to body.trim())
                     when (post.kind) {

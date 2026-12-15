@@ -293,7 +293,6 @@ fun InboxCard(post: FeedPost, onAcknowledge: () -> Unit, onOpen: (String) -> Uni
               actions: PostActionState? = null, isStaff: Boolean = false) {
     // actions: [2026-12-16] the "⋮" menu (edit / forward / share / delete); null = no menu
     // fullText: [2026-12-13] true in the tablet detail pane (the whole message, not 4 lines)
-    var expanded by remember { mutableStateOf(false) }
     val emergency = post.isEmergency == true
     Column(
         Modifier.fillMaxWidth()
@@ -314,12 +313,9 @@ fun InboxCard(post: FeedPost, onAcknowledge: () -> Unit, onOpen: (String) -> Uni
             if (emergency) SXTag("Emergency", SX.red, SX.redBg) else SXTag(post.kind.label, post.kind.fg, post.kind.bg)
             actions?.let { PostMenu(post, isStaff, it) }
         }
-        Text(post.title, style = SX.headline)
+        // [2026-12-16] title and text fold to 2 lines each; "Show more / Show less" when longer
+        FoldingTitleBody(post.title, post.body, full = fullText)
         KindDetails(post)
-        if (!post.body.isNullOrEmpty()) {
-            Text(post.body, style = SX.body.copy(color = SX.ink.copy(alpha = 0.85f)), maxLines = if (expanded || fullText) Int.MAX_VALUE else 4, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.clickable { expanded = !expanded })
-        }
         post.voiceUrl?.takeIf { it.isNotEmpty() }?.let { VoicePlayer(it, post.voiceDuration ?: 0) }
         SXAttachments(post.attachments.orEmpty(), onOpen = onOpen)
         if (post.requiresAck == true) {
@@ -670,11 +666,11 @@ private fun SentCard(post: FeedPost, showSender: Boolean, onRemind: () -> Unit, 
             Text(SXDate.short(post.sentAt), style = SX.caption)
             actions?.let { PostMenu(post, isStaff = true, state = it) }
         }
-        Text(post.title, style = SX.headline)
+        // [2026-12-16] title and text fold to 2 lines each; "Show more / Show less" when longer
+        FoldingTitleBody(post.title, post.body, bodyColor = SX.ink.copy(alpha = 0.8f))
         PostMarks(post)
         if (showSender && !post.senderName.isNullOrEmpty()) Text("by ${post.senderName}", style = SX.caption)
         // [2026-11-21] Show what was sent: message text, voice note and attachments
-        if (!post.body.isNullOrEmpty()) Text(post.body, style = SX.body.copy(color = SX.ink.copy(alpha = 0.8f)), maxLines = 3, overflow = TextOverflow.Ellipsis)
         post.voiceUrl?.takeIf { it.isNotEmpty() }?.let { VoicePlayer(it, post.voiceDuration ?: 0) }
         val ctx = LocalContext.current
         SXAttachments(post.attachments.orEmpty(), onOpen = { openAttachment(ctx, it) })
