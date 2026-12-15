@@ -179,6 +179,16 @@
             android:turnScreenOn="true"
             android:taskAffinity="com.schoolx.schoolxmessenger.call"
             android:screenOrientation="portrait" />
+        <!-- [2026-12-16] Share a message: its recording / files go to other apps as files -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.share"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/share_paths" />
+        </provider>
         <receiver
             android:name=".core.service.SXCallActionReceiver"
             android:exported="false" />

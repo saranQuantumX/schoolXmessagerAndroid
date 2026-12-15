@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [2026-12-16] Share a message: the recording and files are copied here and shared as files (never as links) -->
+<paths>
+    <cache-path name="shared" path="shared/" />
+</paths>

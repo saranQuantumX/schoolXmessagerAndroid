@@ -86,6 +86,7 @@ class PostActionState {
 @Composable
 fun PostMenu(post: FeedPost, isStaff: Boolean, state: PostActionState) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var open by remember { mutableStateOf(false) }
     val mine = post.mine == true
     Box {
@@ -95,7 +96,7 @@ fun PostMenu(post: FeedPost, isStaff: Boolean, state: PostActionState) {
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             if (mine) DropdownMenuItem(text = { Text("Edit") }, leadingIcon = { Icon(Icons.Filled.Edit, null) }, onClick = { open = false; state.editing = post })
             if (isStaff) DropdownMenuItem(text = { Text("Forward") }, leadingIcon = { Icon(Icons.AutoMirrored.Filled.Forward, null) }, onClick = { open = false; state.forwarding = post })
-            DropdownMenuItem(text = { Text("Share") }, leadingIcon = { Icon(Icons.Filled.Share, null) }, onClick = { open = false; sharePost(context, post) })
+            DropdownMenuItem(text = { Text("Share") }, leadingIcon = { Icon(Icons.Filled.Share, null) }, onClick = { open = false; scope.launch { sharePost(context, post) { state.toast = it } } })
             if (mine) DropdownMenuItem(text = { Text("Delete", color = SX.red) }, leadingIcon = { Icon(Icons.Filled.Delete, null, tint = SX.red) }, onClick = { open = false; state.deleting = post })
         }
     }
@@ -127,7 +128,8 @@ fun PostMarks(post: FeedPost) {
     if (marks.isNotEmpty()) Text(marks.joinToString(" · "), style = SX.caption)
 }
 
-/** What goes to WhatsApp etc.: the words, the details, links to the recording and the files */
+/** What goes to WhatsApp etc.: the words and the details. [2026-12-16] No links: the recording and the files go as
+ *  files (sharePost), so where the school's files are kept is never shown. */
 fun shareText(p: FeedPost): String {
     val lines = mutableListOf(p.title)
     if (!p.body.isNullOrEmpty()) lines.add(p.body)
@@ -137,20 +139,63 @@ fun shareText(p: FeedPost): String {
         SXPostKind.HOMEWORK -> pl?.dueDate?.let { d -> lines.add("Due ${SXDate.day(d)}" + (pl?.subjectName?.let { " · $it" } ?: "")) }
         else -> {}
     }
-    p.voiceUrl?.takeIf { it.isNotEmpty() }?.let { lines.add("🎤 Voice message: $it") }
-    p.attachments.orEmpty().forEach { lines.add("📎 ${it.name ?: "File"}: ${it.url}") }
     if (!p.senderName.isNullOrEmpty()) lines.add("— ${p.senderName}, via SchoolX Messenger")
     return lines.joinToString("\n\n")
 }
 
-fun sharePost(context: Context, p: FeedPost) {
-    val send = Intent(Intent.ACTION_SEND).apply {
-        type = "text/plain"
+/** [2026-12-16] Downloads the recording and the files (only from the school's own server; at most 10, 25 MB each)
+ *  into the app's cache and opens Android's share sheet with the text + those files. Video (Vimeo) is not shared. */
+suspend fun sharePost(context: Context, p: FeedPost, onStatus: (String?) -> Unit) {
+    val wanted = mutableListOf<Pair<String, String>>()
+    p.voiceUrl?.takeIf { it.isNotEmpty() }?.let { u -> wanted.add(u to "Voice message - ${cleanName(p.title)}.${ext(u) ?: "m4a"}") }
+    p.attachments.orEmpty().forEach { a -> val n = cleanName(a.name ?: "File"); wanted.add(a.url to if (n.contains('.') || ext(a.url) == null) n else "$n.${ext(a.url)}") }
+    val list = wanted.filter { ownServer(it.first) }.take(10)
+    if (list.isNotEmpty()) onStatus("Preparing to share…")
+    val files = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        val dir = java.io.File(context.cacheDir, "shared/${p.id}").apply { deleteRecursively(); mkdirs() }
+        val http = okhttp3.OkHttpClient()
+        list.mapIndexedNotNull { i, (url, name) ->
+            runCatching {
+                http.newCall(okhttp3.Request.Builder().url(url).build()).execute().use { r ->
+                    val body = r.body
+                    if (!r.isSuccessful || body == null || body.contentLength() > 25L * 1024 * 1024) return@use null
+                    val f = java.io.File(dir, if (list.take(i).any { it.second == name }) "${i + 1}-$name" else name)
+                    body.byteStream().use { input -> f.outputStream().use { input.copyTo(it) } }
+                    if (f.length() in 1..(25L * 1024 * 1024)) f else { f.delete(); null }
+                }
+            }.getOrNull()
+        }
+    }
+    onStatus(if (list.isNotEmpty() && files.size < list.size) (if (files.isEmpty()) "Could not get the files. Sharing the text." else "Some files could not be added.") else null)
+    val auth = context.packageName + ".share"
+    val uris = ArrayList(files.map { androidx.core.content.FileProvider.getUriForFile(context, auth, it) })
+    val send = (if (uris.size > 1) Intent(Intent.ACTION_SEND_MULTIPLE) else Intent(Intent.ACTION_SEND)).apply {
+        type = when {
+            uris.isEmpty() -> "text/plain"
+            files.all { it.extension.lowercase() in listOf("m4a", "mp3", "aac", "wav", "ogg") } -> "audio/*"
+            files.all { it.extension.lowercase() in listOf("jpg", "jpeg", "png", "webp", "heic") } -> "image/*"
+            else -> "*/*"
+        }
         putExtra(Intent.EXTRA_SUBJECT, p.title)
         putExtra(Intent.EXTRA_TEXT, shareText(p))
+        if (uris.size > 1) putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris) else uris.firstOrNull()?.let { putExtra(Intent.EXTRA_STREAM, it) }
+        if (uris.isNotEmpty()) {
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            clipData = android.content.ClipData.newRawUri(null, uris[0]).apply { uris.drop(1).forEach { addItem(android.content.ClipData.Item(it)) } }
+        }
     }
     context.startActivity(Intent.createChooser(send, "Share message"))
 }
+
+/** files kept by SchoolX itself (the same server as the app's API) */
+private fun ownServer(url: String): Boolean = try {
+    val u = java.net.URI(url); val host = u.host?.lowercase().orEmpty()
+    val api = java.net.URI(com.schoolx.schoolxmessenger.core.service.ApiConstants.baseUrl).host?.lowercase().orEmpty()
+    (u.path ?: "").startsWith("/uploads/") && (host == api || host.endsWith("schoolqx.com"))
+} catch (_: Exception) { false }
+
+private fun ext(url: String): String? = url.substringBefore('?').substringAfterLast('/').substringAfterLast('.', "").lowercase().takeIf { it.length in 2..5 }
+private fun cleanName(s: String): String = s.replace(Regex("[/\\\\:?%*|\"<>]"), " ").trim().ifEmpty { "File" }.take(60)
 
 /** Edit / Forward / Delete screens for a list. onEdited: read the list again; onDeleted: the message's id. */
 @Composable
