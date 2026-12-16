@@ -189,6 +189,7 @@ fun MyProfileScreen(model: MyProfileModel, isParent: Boolean, onSwitchLogin: () 
     var editChild by remember { mutableStateOf<MyChild?>(null) }
     var photoFor by remember { mutableStateOf<String?>(null) }   // "me" or child id
     var confirmLogout by remember { mutableStateOf(false) }
+    val canSwitch = remember { com.schoolx.schoolxmessenger.core.service.AuthNavigator.canSwitchLogin() }   // [2026-12-16]
     val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         val target = photoFor
         if (uri != null && target != null) model.uploadPhoto(context, uri, if (target == "me") null else target)
@@ -265,7 +266,7 @@ fun MyProfileScreen(model: MyProfileModel, isParent: Boolean, onSwitchLogin: () 
                     }
                 }
                 Box(Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(14.dp)).background(SX.redBg).clickable { confirmLogout = true }, contentAlignment = Alignment.Center) {
-                    Text("Switch login / Log out", style = SX.headline.copy(color = SX.red))
+                    Text(if (canSwitch) "Switch login / Log out" else "Log out", style = SX.headline.copy(color = SX.red))
                 }
                 Spacer(Modifier.height(24.dp))
             }
@@ -284,9 +285,10 @@ fun MyProfileScreen(model: MyProfileModel, isParent: Boolean, onSwitchLogin: () 
     }
     if (confirmLogout) {
         AlertDialog(onDismissRequest = { confirmLogout = false },
-            title = { Text("Switch account or log out") },
+            title = { Text(if (canSwitch) "Switch account or log out" else "Log out?") },
             confirmButton = { TextButton(onClick = { confirmLogout = false; onLogout() }) { Text("Log out", color = SX.red) } },
-            dismissButton = { Row { TextButton(onClick = { confirmLogout = false; onSwitchLogin() }) { Text("Switch login") }; TextButton(onClick = { confirmLogout = false }) { Text("Cancel") } } })
+            // [2026-12-16] "Switch login" only when this sign-in has another login to switch to
+            dismissButton = { Row { if (canSwitch) TextButton(onClick = { confirmLogout = false; onSwitchLogin() }) { Text("Switch login") }; TextButton(onClick = { confirmLogout = false }) { Text("Cancel") } } })
     }
 }
 

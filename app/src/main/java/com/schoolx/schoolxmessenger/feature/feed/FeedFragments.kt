@@ -146,12 +146,13 @@ private fun Fragment.openToday(dest: TodayDestination) {
             if (activity is com.schoolx.schoolxmessenger.feature.parentside.ParentMainActivity) selectTab(R.id.nav_circulars)
             else selectTab(R.id.nav_school_messages)
         // Same "Switch Account / Logout" dialog as the Modules dashboard
-        TodayDestination.AccountMenu -> androidx.appcompat.app.AlertDialog.Builder(ctx)
-            .setTitle("Switch Account / Logout")
-            .setMessage("Choose an option to switch your login role or log out of SchoolX:")
-            .setPositiveButton("Switch Role") { _, _ ->
+        TodayDestination.AccountMenu -> { val canSwitch = com.schoolx.schoolxmessenger.core.service.AuthNavigator.canSwitchLogin(); androidx.appcompat.app.AlertDialog.Builder(ctx)
+            .setTitle(if (canSwitch) "Switch Account / Logout" else "Log out?")
+            .setMessage(if (canSwitch) "Choose an option to switch your login role or log out of SchoolX:" else "You will need to sign in again to use SchoolX.")
+            // [2026-12-16] "Switch login" only when this sign-in has another login to switch to
+            .apply { if (canSwitch) setPositiveButton("Switch login") { _, _ ->
                 startActivity(Intent(ctx, com.schoolx.schoolxmessenger.feature.auth.RoleSelectionActivity::class.java))
-            }
+            } }
             .setNeutralButton("Log Out") { _, _ ->
                 com.schoolx.schoolxmessenger.core.service.SessionManager.logout()
                 startActivity(Intent(ctx, com.schoolx.schoolxmessenger.feature.auth.LoginActivity::class.java).apply {
@@ -160,7 +161,7 @@ private fun Fragment.openToday(dest: TodayDestination) {
                 activity?.finish()
             }
             .setNegativeButton("Cancel", null)
-            .show()
+            .show() }
     }
 }
 

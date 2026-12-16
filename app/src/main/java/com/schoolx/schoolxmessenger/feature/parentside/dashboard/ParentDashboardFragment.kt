@@ -213,12 +213,14 @@ class ParentDashboardFragment : Fragment() {
         }
 
         binding.btnLogout.setOnClickListener {
+            val canSwitch = com.schoolx.schoolxmessenger.core.service.AuthNavigator.canSwitchLogin()
             androidx.appcompat.app.AlertDialog.Builder(requireContext())
-                .setTitle("Switch Account / Logout")
-                .setMessage("Choose an option to switch your login role or log out of SchoolX:")
-                .setPositiveButton("Switch Role") { _, _ ->
+                .setTitle(if (canSwitch) "Switch Account / Logout" else "Log out?")
+                .setMessage(if (canSwitch) "Choose an option to switch your login role or log out of SchoolX:" else "You will need to sign in again to use SchoolX.")
+                // [2026-12-16] "Switch login" only when this sign-in has another login to switch to
+                .apply { if (canSwitch) setPositiveButton("Switch login") { _, _ ->
                     startActivity(Intent(requireContext(), com.schoolx.schoolxmessenger.feature.auth.RoleSelectionActivity::class.java))
-                }
+                } }
                 .setNeutralButton("Log Out") { _, _ ->
                     SessionManager.logout()
                     startActivity(Intent(requireContext(), com.schoolx.schoolxmessenger.feature.auth.LoginActivity::class.java).apply {

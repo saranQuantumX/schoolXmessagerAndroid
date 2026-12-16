@@ -91,6 +91,18 @@ object AuthNavigator {
         return staffCount > 1 || (staffCount >= 1 && childCount >= 1)
     }
 
+    /**
+     * [2026-12-16] More than one login card on Role Selection (staff roles, schools, children): only then is "Switch
+     * login" offered; with one, the menus show just "Log out". Same count as RoleSelectionActivity.loadProfiles.
+     */
+    fun canSwitchLogin(): Boolean {
+        val d = SessionManager.userDetails ?: return false
+        val staff = d.staffDetails ?: emptyList()
+        val staffSchoolIds = staff.mapNotNull { it.schoolId?.takeIf { id -> id.isNotEmpty() } }.toSet()
+        val extraPrincipal = (d.principalSchools ?: emptyList()).filter { !it.schoolId.isNullOrEmpty() && it.schoolId !in staffSchoolIds }.distinctBy { it.schoolId }
+        return staff.size + extraPrincipal.size + (d.childDetails?.size ?: 0) > 1
+    }
+
     fun navigateAfterAuth(activity: Activity) {
         com.schoolx.schoolxmessenger.feature.feed.SXYearStore.current = null   // [2026-12-13] sign-in / role switch: current year
         // [2026-11-21] Signed in: register this phone's FCM token with the backend for the signed-in account.

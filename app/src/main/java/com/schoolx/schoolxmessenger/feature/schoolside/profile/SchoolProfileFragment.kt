@@ -59,6 +59,8 @@ class SchoolProfileFragment : Fragment() {
         val initials = name.split(" ").mapNotNull { it.firstOrNull() }.take(2).joinToString("").uppercase()
         binding.tvStaffInitials.text = if (initials.isEmpty()) "ST" else initials
 
+        // [2026-12-16] only when this sign-in has another login to switch to
+        binding.btnSwitchRole.visibility = if (com.schoolx.schoolxmessenger.core.service.AuthNavigator.canSwitchLogin()) View.VISIBLE else View.GONE
         binding.btnSwitchRole.setOnClickListener {
             startActivity(Intent(requireContext(), RoleSelectionActivity::class.java))
         }
